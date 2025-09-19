@@ -90,6 +90,7 @@ export default function ProfilePage() {
             await saveCareerRecommendations(user.uid, recommendations);
 
             toast({ title: 'Success!', description: 'Your profile and recommendations have been updated.' });
+            router.push('/dashboard');
         } catch (error) {
             toast({ title: 'Error', description: 'Could not update your profile.', variant: 'destructive' });
         } finally {
