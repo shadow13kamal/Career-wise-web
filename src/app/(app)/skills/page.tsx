@@ -55,7 +55,11 @@ export default function SkillsPage() {
         setLoading(false);
       }
     };
-    fetchOrGenerateData();
+
+    if(user?.uid) {
+      // Defer random data generation to client to avoid hydration errors
+      fetchOrGenerateData();
+    }
   }, [user, profile, setProfile]);
 
   return (

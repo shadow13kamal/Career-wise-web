@@ -5,10 +5,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -36,7 +35,6 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 
 
 export function ProfileForm() {
-  const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { user, profile, setProfile } = useAuth();
   const router = useRouter();
@@ -95,7 +93,6 @@ export function ProfileForm() {
   };
 
   const isUpdateMode = !!profile;
-  const cardWrapper = isUpdateMode ? 'div' : Card;
 
   if (isSubmitting) {
     return <LoadingState />

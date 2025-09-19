@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth-context';
 import { getCareerRecommendations, getUserProfile } from '@/lib/actions';
-import type { CareerRecommendation, UserProfile } from '@/lib/types';
+import type { CareerRecommendation } from '@/lib/types';
 import { CareerCard } from '@/components/career-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
@@ -77,7 +77,6 @@ export default function DashboardPage() {
                 <CareerCard
                     key={index}
                     recommendation={rec}
-                    profile={profile as UserProfile}
                 />
             ))}
         </div>

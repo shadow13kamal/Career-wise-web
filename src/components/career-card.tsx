@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import type { CareerRecommendation, UserProfile } from '@/lib/types';
+import type { CareerRecommendation } from '@/lib/types';
 import { CheckCircle, ArrowRight, TrendingUp, DollarSign, Clock, BarChart } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Badge } from './ui/badge';
@@ -14,7 +14,6 @@ import { SimulateModal } from './simulate-modal';
 
 type CareerCardProps = {
   recommendation: CareerRecommendation;
-  profile: UserProfile;
 };
 
 const FitBadge = ({ percentage }: { percentage: number }) => {
@@ -42,7 +41,7 @@ const FitBadge = ({ percentage }: { percentage: number }) => {
 };
 
 
-export function CareerCard({ recommendation, profile }: CareerCardProps) {
+export function CareerCard({ recommendation }: CareerCardProps) {
   const router = useRouter();
   const [isSimulateModalOpen, setIsSimulateModalOpen] = useState(false);
 
