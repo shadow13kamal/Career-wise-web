@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -58,10 +59,10 @@ export default function DashboardPage() {
   }, [user, profile, authLoading, setProfile, toast, router]);
 
   return (
-    <div className="container mx-auto flex-grow px-4 sm:px-6 lg:px-8 py-12">
+    <div className="container mx-auto flex-grow px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       <div className="text-center mb-12 max-w-3xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-extrabold text-foreground">Your Personalized Career Dashboard</h1>
-        <p className="text-lg text-muted-foreground mt-4">
+        <h1 className="text-3xl md:text-5xl font-extrabold text-foreground">Your Personalized Career Dashboard</h1>
+        <p className="text-md md:text-lg text-muted-foreground mt-4">
           Based on your assessment, here are your top career matches. Explore, simulate, and analyze to find your path.
         </p>
         <Button onClick={() => router.push('/profile')} className="mt-6">Update Profile</Button>

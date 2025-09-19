@@ -68,7 +68,7 @@ export function CareerCard({ recommendation }: CareerCardProps) {
                 <h2 className="text-2xl font-bold text-foreground w-4/5">{recommendation.jobTitle}</h2>
                 <FitBadge percentage={recommendation.fitPercentage} />
             </div>
-            <p className="text-muted-foreground mb-6 text-sm h-10">{recommendation.shortDescription}</p>
+            <p className="text-muted-foreground mb-6 text-sm min-h-10">{recommendation.shortDescription}</p>
 
             <div className="flex items-center gap-2 text-muted-foreground text-sm mb-6">
                 <span className="flex items-center gap-1"><BarChart className="h-4 w-4 text-primary"/> Demand</span>

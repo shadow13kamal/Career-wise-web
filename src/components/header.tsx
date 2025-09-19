@@ -28,7 +28,7 @@ const navItems = [
   { href: '/skills', label: 'Assessments', icon: BarChart3 },
 ];
 
-function NavLinks({isMobile = false}: {isMobile?: boolean}) {
+function NavLinks({isMobile = false, onLinkClick}: {isMobile?: boolean, onLinkClick?: () => void}) {
   const pathname = usePathname();
   return (
     <>
@@ -36,6 +36,7 @@ function NavLinks({isMobile = false}: {isMobile?: boolean}) {
         <Link
           key={item.href}
           href={item.href}
+          onClick={onLinkClick}
           className={cn(
             'flex items-center gap-2 transition-colors hover:text-foreground',
             pathname.startsWith(item.href) && item.href !== '/dashboard' ? 'text-foreground font-semibold' : pathname === item.href ? 'text-foreground font-semibold' : '',
@@ -116,7 +117,7 @@ export function Header() {
                  </DropdownMenuContent>
                </DropdownMenu>
             ) : (
-              <Button onClick={() => router.push('/login')}>Get Started</Button>
+              !pathname.startsWith('/login') && <Button onClick={() => router.push('/login')}>Get Started</Button>
             )}
 
             {user && !user.isAnonymous && (
@@ -128,7 +129,7 @@ export function Header() {
                 </SheetTrigger>
                 <SheetContent side="right">
                     <div className="flex flex-col space-y-6 pt-10">
-                        <NavLinks isMobile={true} />
+                        <NavLinks isMobile={true} onLinkClick={() => setIsSheetOpen(false)} />
                     </div>
                 </SheetContent>
               </Sheet>

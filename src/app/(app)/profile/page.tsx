@@ -51,7 +51,7 @@ function SimulationHistory() {
                                 <h3 className="font-semibold text-lg">{item.careerId.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</h3>
                                 <p className="text-sm text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}</p>
                             </div>
-                            <Badge variant="secondary">{Object.keys(item.score).reduce((a, b) => item.score[a] > item.score[b] ? a : b)}</Badge>
+                            <Badge variant="secondary">{Object.keys(item.score).length > 0 ? Object.keys(item.score).reduce((a, b) => item.score[a] > item.score[b] ? a : b) : 'N/A'}</Badge>
                         </div>
                         <p className="mt-2 text-sm">{item.insight}</p>
                     </div>
@@ -115,7 +115,7 @@ export default function ProfilePage() {
                 Manage your profile, view your history, and configure your settings.
             </p>
             <Tabs defaultValue="profile" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 max-w-md">
+                <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto md:mx-0">
                     <TabsTrigger value="profile"><User className="mr-2 h-4 w-4"/> Profile</TabsTrigger>
                     <TabsTrigger value="history"><History className="mr-2 h-4 w-4"/> Simulation History</TabsTrigger>
                 </TabsList>
