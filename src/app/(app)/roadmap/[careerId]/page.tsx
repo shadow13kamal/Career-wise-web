@@ -12,9 +12,9 @@ import { ExternalLink, AlertCircle, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useParams } from 'next/navigation';
 
-function RoadmapContent({ params }: { params: { careerId: string } }) {
+function RoadmapContent() {
   const { user, loading: authLoading } = useAuth();
   const [career, setCareer] = useState<Career | null>(null);
   const [userRoadmap, setUserRoadmap] = useState<UserRoadmap | null>(null);
@@ -22,9 +22,10 @@ function RoadmapContent({ params }: { params: { careerId: string } }) {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   const searchParams = useSearchParams();
+  const params = useParams();
   const insight = searchParams.get('insight');
 
-  const careerId = params.careerId;
+  const careerId = params.careerId as string;
 
   useEffect(() => {
     async function fetchRoadmapData() {
@@ -181,7 +182,7 @@ function RoadmapContent({ params }: { params: { careerId: string } }) {
 export default function RoadmapPage({ params }: { params: { careerId: string } }) {
     return (
         <Suspense fallback={<div className="flex h-screen w-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
-            <RoadmapContent params={params} />
+            <RoadmapContent />
         </Suspense>
     )
 }
