@@ -11,6 +11,7 @@ import {
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { saveUserProfile } from '@/lib/actions';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -40,6 +41,7 @@ const loginSchema = z.object({
 type LoginValues = z.infer<typeof loginSchema>;
 
 const signUpSchema = z.object({
+  fullName: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
   password: z.string().min(6, 'Password must be at least 6 characters.'),
 });
@@ -47,6 +49,7 @@ type SignUpValues = z.infer<typeof signUpSchema>;
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('login');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -57,7 +60,7 @@ export default function LoginPage() {
 
   const signUpForm = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { fullName: '', email: '', password: '' },
   });
 
   const onLogin = async (data: LoginValues) => {
@@ -80,12 +83,18 @@ export default function LoginPage() {
   const onSignUp = async (data: SignUpValues) => {
     setLoading(true);
     try {
-      await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      await saveUserProfile(userCredential.user.uid, { fullName: data.fullName });
+      
       toast({
         title: 'Account Created',
-        description: "You're now signed up!",
+        description: "You're now signed up! Please log in.",
       });
-      router.push('/');
+      // Switch to login tab and pre-fill email
+      setActiveTab('login');
+      loginForm.setValue('email', data.email);
+      signUpForm.reset();
+
     } catch (error: any) {
       toast({
         title: 'Sign Up Failed',
@@ -99,7 +108,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center p-4">
-      <Tabs defaultValue="login" className="w-[400px]">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-[400px]">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="login">Login</TabsTrigger>
           <TabsTrigger value="signup">Sign Up</TabsTrigger>
@@ -173,6 +182,23 @@ export default function LoginPage() {
             <Form {...signUpForm}>
               <form onSubmit={signUpForm.handleSubmit(onSignUp)}>
                 <CardContent className="space-y-4">
+                    <FormField
+                    control={signUpForm.control}
+                    name="fullName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Name</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="John Doe"
+                            {...field}
+                            type="text"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   <FormField
                     control={signUpForm.control}
                     name="email"

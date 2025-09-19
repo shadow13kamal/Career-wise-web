@@ -1,4 +1,3 @@
-
 import type { Career, RoadmapMilestone } from './types';
 
 const softwareEngineerRoadmap: RoadmapMilestone[] = [
@@ -102,13 +101,7 @@ const mockCareers: Career[] = [
     shortDescription: 'Collects, processes, and performs statistical analyses of data.',
     canonicalSkills: ['Problem Solving', 'Communication', 'Coding'],
     demandIndicator: 'high',
-    sampleRoadmap: [
-        { id: 'phase1', title: 'Beginner', steps: [
-            { id: 'da-1', title: 'Learn SQL and Excel', description: 'Master the fundamentals of data querying and spreadsheet analysis.', estimatedTime: '2 months', completed: false },
-            { id: 'da-2', title: 'Learn a Visualization Tool', description: 'Become proficient in Tableau or Power BI.', estimatedTime: '2 months', completed: false },
-            { id: 'da-3', title: 'Complete a Data Analysis Project', description: 'Analyze a real-world dataset and present your findings.', estimatedTime: '3 months', completed: false },
-        ]}
-    ],
+    sampleRoadmap: [], // Will be auto-generated
     simulation: {
       slides: [
         {
@@ -153,17 +146,18 @@ const mockCareers: Career[] = [
 
 export async function getMockCareerById(id: string): Promise<Career | null> {
   const career = mockCareers.find(c => c.id === id);
-  // Add other careers that might be recommended but dont have a full mock yet.
-  if (!career) {
-    return {
-        id,
-        title: id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
-        shortDescription: 'A brief description of this promising career.',
-        canonicalSkills: ['Problem Solving', 'Communication', 'Creativity'],
-        demandIndicator: 'medium',
-        sampleRoadmap: [],
-        simulation: { slides: [], scoringRules: {} }
-    }
+  if (career) {
+    return { ...career }; // Return a copy
   }
-  return career ? { ...career } : null; // Return a copy
+
+  // Fallback for careers not in the mock list
+  return {
+      id,
+      title: id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+      shortDescription: 'A brief description of this promising career.',
+      canonicalSkills: ['Problem Solving', 'Communication', 'Creativity'],
+      demandIndicator: 'medium',
+      sampleRoadmap: [], // This will trigger AI generation in getCareer action
+      simulation: { slides: [], scoringRules: {} }
+  }
 }

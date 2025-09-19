@@ -33,12 +33,16 @@ export function Header() {
     router.push('/');
   };
   
-  const getInitials = (email: string | null | undefined) => {
-    if (!email) return 'A'; // for Anonymous
-    return email.charAt(0).toUpperCase();
+  const getInitials = (name?: string | null) => {
+    if (!name) return 'A';
+    const names = name.split(' ');
+    if (names.length > 1) {
+      return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
+    }
+    return name.charAt(0).toUpperCase();
   };
   
-  const userName = profile?.favoriteSubject || (user?.isAnonymous ? 'Guest' : user?.email?.split('@')[0]) || 'User';
+  const userName = profile?.fullName || profile?.favoriteSubject || (user?.isAnonymous ? 'Guest' : user?.email?.split('@')[0]) || 'User';
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -68,7 +72,7 @@ export function Header() {
                    <Avatar className="h-9 w-9 cursor-pointer">
                        <AvatarImage src={!user.isAnonymous ? `https://i.pravatar.cc/150?u=${user?.uid}` : ''} alt={userName} />
                        <AvatarFallback className="bg-muted text-muted-foreground font-semibold">
-                           {getInitials(user?.email)}
+                           {getInitials(profile?.fullName || user?.email)}
                        </AvatarFallback>
                    </Avatar>
                  </DropdownMenuTrigger>

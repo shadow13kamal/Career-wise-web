@@ -2,14 +2,15 @@
 
 import { db } from '@/lib/firebase';
 import { doc, setDoc, getDoc, updateDoc, collection, addDoc, getDocs, query, orderBy } from 'firebase/firestore';
-import type { UserProfile, RoadmapStep, CareerRecommendation, SkillsAnalysis, SimulationResult, UserRoadmap, Career } from '@/lib/types';
+import type { UserProfile, RoadmapStep, CareerRecommendation, SkillsAnalysis, SimulationResult, UserRoadmap, Career, RoadmapMilestone } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 import { generateLearningRoadmap } from '@/ai/flows/generate-learning-roadmap';
 import { getMockCareerById } from './mock-data';
 
-export async function saveUserProfile(uid: string, profile: UserProfile) {
+export async function saveUserProfile(uid: string, profile: Partial<UserProfile>) {
   try {
     const userDocRef = doc(db, 'users', uid);
+    // Use merge:true to update existing fields or create the doc if it doesn't exist.
     await setDoc(userDocRef, { profile }, { merge: true });
     revalidatePath('/');
     revalidatePath('/dashboard');
@@ -25,6 +26,7 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
         const userDocRef = doc(db, 'users', uid);
         const userDoc = await getDoc(userDocRef);
         if (userDoc.exists()) {
+            // The profile data is nested under a 'profile' field.
             return userDoc.data().profile as UserProfile;
         }
         return null;
@@ -43,7 +45,7 @@ export async function getRoadmap(uid: string): Promise<RoadmapStep[]> {
   }
   
   const profile = await getUserProfile(uid);
-  if (profile) {
+  if (profile?.favoriteSubject) {
     const newRoadmap = await generateLearningRoadmap({ favoriteSubject: profile.favoriteSubject });
     if (newRoadmap) {
         await setDoc(userDocRef, { roadmap: newRoadmap }, { merge: true });
@@ -117,9 +119,19 @@ export async function getSkillsAnalysis(uid: string): Promise<SkillsAnalysis | n
 }
 
 export async function getCareer(careerId: string): Promise<Career | null> {
-  // In a real app, this would fetch from a global `careers` collection.
-  // For this demo, we use a mock data service.
-  return getMockCareerById(careerId);
+  const career = await getMockCareerById(careerId);
+  
+  if (career && (!career.sampleRoadmap || career.sampleRoadmap.length === 0)) {
+    const generatedRoadmap = await generateLearningRoadmap({ favoriteSubject: career.title });
+    const milestone: RoadmapMilestone = {
+      id: 'generated-milestone',
+      title: 'Getting Started',
+      steps: generatedRoadmap,
+    };
+    career.sampleRoadmap = [milestone];
+  }
+  
+  return career;
 }
 
 export async function saveSimulationResult(uid: string, result: Omit<SimulationResult, 'createdAt'>): Promise<string> {

@@ -1,10 +1,11 @@
 
 export type UserProfile = {
-  favoriteSubject: string;
-  hobbies: string;
-  workStyle: 'Team' | 'Solo';
-  skills: string[];
-  favoriteSubjects: string[];
+  fullName?: string;
+  favoriteSubject?: string;
+  hobbies?: string;
+  workStyle?: 'Team' | 'Solo';
+  skills?: string[];
+  favoriteSubjects?: string[];
 };
 
 export type RoadmapStep = {

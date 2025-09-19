@@ -25,6 +25,7 @@ const subjects = ['Math', 'Science', 'History', 'Art', 'Literature', 'Computer S
 const allSkills = ['Communication', 'Coding', 'Creativity', 'Problem Solving', 'Leadership'];
 
 const profileSchema = z.object({
+  fullName: z.string().min(2, 'Name is too short').optional(),
   favoriteSubject: z.string({ required_error: 'Please select a subject.' }),
   hobbies: z.string().min(3, 'Hobbies must be at least 3 characters long.'),
   workStyle: z.enum(['Team', 'Solo'], { required_error: 'Please select a work style.' }),
@@ -43,6 +44,7 @@ export function ProfileForm() {
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
+      fullName: '',
       favoriteSubject: '',
       hobbies: '',
       workStyle: 'Team',
@@ -54,6 +56,7 @@ export function ProfileForm() {
   useEffect(() => {
     if (profile) {
         form.reset({
+            fullName: profile.fullName || '',
             favoriteSubject: profile.favoriteSubject,
             hobbies: profile.hobbies,
             workStyle: profile.workStyle,
@@ -70,9 +73,9 @@ export function ProfileForm() {
     }
     setIsSubmitting(true);
     try {
-      const profileData: UserProfile = { ...data, favoriteSubjects: [data.favoriteSubject] };
+      const profileData: UserProfile = { ...profile, ...data, favoriteSubjects: [data.favoriteSubject] };
       await saveUserProfile(user.uid, profileData);
-      setProfile(profileData); // Optimistically update profile in context
+      setProfile(profileData);
       
       const recommendations = await generateCareerRecommendations({
           favoriteSubjects: [data.favoriteSubject],
@@ -94,13 +97,26 @@ export function ProfileForm() {
 
   const isUpdateMode = !!profile;
 
-  if (isSubmitting) {
+  if (!isUpdateMode && isSubmitting) {
     return <LoadingState />
   }
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <FormField
+          control={form.control}
+          name="fullName"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Full Name</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g. John Doe" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <FormField
             control={form.control}
             name="favoriteSubject"
