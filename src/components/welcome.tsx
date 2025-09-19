@@ -3,9 +3,18 @@
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { Compass } from 'lucide-react';
+import { useAuth } from '@/context/auth-context';
+import { useEffect } from 'react';
 
 export default function Welcome() {
   const router = useRouter();
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading && user) {
+        router.push('/dashboard');
+    }
+  }, [user, loading, router])
 
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4 text-center">
@@ -19,7 +28,7 @@ export default function Welcome() {
         Navigate Your Future. Explore careers, analyze skill gaps, and follow personalized learning roadmaps to land your dream job.
       </p>
       <div className="mt-10">
-        <Button size="lg" onClick={() => router.push('/login')}>
+        <Button size="lg" onClick={() => router.push('/dashboard')}>
           Get Started
         </Button>
       </div>

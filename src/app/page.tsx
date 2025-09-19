@@ -17,10 +17,12 @@ export default function Home() {
       } else if (user && !profile) {
         router.replace('/profile-setup');
       }
+      // If no user, the welcome page will be shown.
     }
   }, [loading, user, profile, router]);
 
-  if (loading || (user && profile)) {
+  // Show a loader while we determine the user's auth state and profile status.
+  if (loading || user) {
     return (
       <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -31,17 +33,6 @@ export default function Home() {
     );
   }
   
-  if (!user) {
-    return <Welcome />;
-  }
-
-  // Fallback loader for other cases, like waiting for profile setup to complete redirect.
-  return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
-      <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      <p className="mt-4 text-lg text-muted-foreground font-semibold">
-        Redirecting...
-      </p>
-    </div>
-  );
+  // If not loading and no user, show the public landing page.
+  return <Welcome />;
 }

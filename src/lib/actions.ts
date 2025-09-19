@@ -1,7 +1,7 @@
 'use server';
 
 import { db } from '@/lib/firebase';
-import { doc, setDoc, getDoc, updateDoc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, collection, addDoc, getDocs, query, orderBy } from 'firebase/firestore';
 import type { UserProfile, RoadmapStep, CareerRecommendation, SkillsAnalysis, SimulationResult, UserRoadmap, Career } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 import { generateLearningRoadmap } from '@/ai/flows/generate-learning-roadmap';
@@ -13,6 +13,7 @@ export async function saveUserProfile(uid: string, profile: UserProfile) {
     await setDoc(userDocRef, { profile }, { merge: true });
     revalidatePath('/');
     revalidatePath('/dashboard');
+    revalidatePath('/profile');
   } catch (error) {
     console.error('Error saving user profile:', error);
     throw new Error('Could not save user profile.');
@@ -135,6 +136,23 @@ export async function saveSimulationResult(uid: string, result: Omit<SimulationR
         throw new Error("Could not save simulation result.");
     }
 }
+
+export async function getSimulationHistory(uid: string): Promise<SimulationResult[]> {
+    try {
+        const simulationsColRef = collection(db, 'users', uid, 'simulations');
+        const q = query(simulationsColRef, orderBy('createdAt', 'desc'));
+        const querySnapshot = await getDocs(q);
+        const history: SimulationResult[] = [];
+        querySnapshot.forEach((doc) => {
+            history.push({ id: doc.id, ...doc.data() } as SimulationResult);
+        });
+        return history;
+    } catch (error) {
+        console.error("Error getting simulation history:", error);
+        return [];
+    }
+}
+
 
 export async function getRoadmapForCareer(uid: string, careerId: string): Promise<UserRoadmap | null> {
     try {

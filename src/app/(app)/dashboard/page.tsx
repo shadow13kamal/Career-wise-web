@@ -35,6 +35,7 @@ export default function DashboardPage() {
               setRecommendations(recs);
             }
           } else {
+            // If user is authenticated but has no profile, redirect to setup
             router.push('/profile-setup');
           }
         } catch (error) {
@@ -48,8 +49,9 @@ export default function DashboardPage() {
     if (!authLoading && user) {
         fetchData();
     } else if (!authLoading && !user) {
+        // If not loading and no user, the auth provider will handle the redirect.
+        // It's better to let the central auth logic handle this.
         setLoading(false);
-        router.push('/login');
     }
   }, [user, profile, authLoading, setProfile, toast, router]);
 
@@ -60,10 +62,10 @@ export default function DashboardPage() {
         <p className="text-lg text-muted-foreground mt-4">
           Based on your assessment, here are your top career matches. Explore, simulate, and analyze to find your path.
         </p>
-        <Button onClick={() => router.push('/profile-setup')} className="mt-6">Update Profile</Button>
+        <Button onClick={() => router.push('/profile')} className="mt-6">Update Profile</Button>
       </div>
 
-      {loading ? (
+      {loading || authLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           <Skeleton className="h-[380px] w-full rounded-2xl" />
           <Skeleton className="h-[380px] w-full rounded-2xl" />

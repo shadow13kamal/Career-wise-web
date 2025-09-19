@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -38,7 +38,7 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 export function ProfileForm() {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { user } = useAuth();
+  const { user, profile, setProfile } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -53,6 +53,17 @@ export function ProfileForm() {
     mode: 'onChange'
   });
 
+  useEffect(() => {
+    if (profile) {
+        form.reset({
+            favoriteSubject: profile.favoriteSubject,
+            hobbies: profile.hobbies,
+            workStyle: profile.workStyle,
+            skills: profile.skills
+        });
+    }
+  }, [profile, form]);
+
   const onSubmit = async (data: ProfileFormValues) => {
     if (!user) {
       toast({ title: 'Error', description: 'You must be signed in.', variant: 'destructive' });
@@ -63,6 +74,7 @@ export function ProfileForm() {
     try {
       const profileData: UserProfile = { ...data, favoriteSubjects: [data.favoriteSubject] };
       await saveUserProfile(user.uid, profileData);
+      setProfile(profileData); // Optimistically update profile in context
       
       const recommendations = await generateCareerRecommendations({
           favoriteSubjects: [data.favoriteSubject],
@@ -72,202 +84,141 @@ export function ProfileForm() {
       });
       await saveCareerRecommendations(user.uid, recommendations);
 
-      toast({ title: 'Success', description: 'Your profile has been created!' });
+      toast({ title: 'Success', description: 'Your profile has been saved!' });
       router.push('/dashboard');
       router.refresh(); 
     } catch (error) {
       console.error(error);
       toast({ title: 'Error', description: 'Failed to save profile or generate recommendations.', variant: 'destructive' });
-      setIsSubmitting(false);
+    } finally {
+        setIsSubmitting(false);
     }
   };
 
-  const triggerValidation = async (fields: (keyof ProfileFormValues)[]) => {
-    let isValid = true;
-    for (const field of fields) {
-      const result = await form.trigger(field);
-      if (!result) {
-        isValid = false;
-      }
-    }
-    return isValid;
-  };
+  const isUpdateMode = !!profile;
+  const cardWrapper = isUpdateMode ? 'div' : Card;
 
-  const nextStep = async () => {
-    const isValid = await triggerValidation(['favoriteSubject', 'hobbies']);
-    if (isValid) {
-      setStep((s) => s + 1);
-    }
-  };
-  
-  const prevStep = () => setStep((s) => s - 1);
-
-  const steps = [
-    null, // No step 0
-    <SubjectsHobbiesStep key="subjects" form={form} nextStep={nextStep} />,
-    <WorkStyleSkillsStep key="workstyle" form={form} prevStep={prevStep} />,
-  ];
+  if (isSubmitting) {
+    return <LoadingState />
+  }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={step}
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -50 }}
-          transition={{ duration: 0.3 }}
-          className="w-full max-w-md"
-        >
-          {isSubmitting ? (
-            <LoadingState />
-          ) : (
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)}>
-                {steps[step]}
-              </form>
-            </Form>
-          )}
-        </motion.div>
-      </AnimatePresence>
-    </div>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <FormField
+            control={form.control}
+            name="favoriteSubject"
+            render={({ field }) => (
+            <FormItem>
+                <FormLabel>Favorite Subject</FormLabel>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 pt-2">
+                {subjects.map((subject) => {
+                    const isSelected = field.value === subject;
+                    return (
+                    <Button
+                        key={subject}
+                        type="button"
+                        variant={isSelected ? "default" : "secondary"}
+                        className={cn(
+                            "font-normal justify-start h-12 text-base",
+                            isSelected && "font-semibold"
+                        )}
+                        onClick={() => {
+                        field.onChange(subject);
+                        }}
+                    >
+                        {subject}
+                    </Button>
+                    );
+                })}
+                </div>
+                <FormMessage />
+            </FormItem>
+            )}
+        />
+        <FormField
+            control={form.control}
+            name="hobbies"
+            render={({ field }) => (
+            <FormItem>
+                <FormLabel>Hobbies & Passions</FormLabel>
+                <FormControl>
+                <Input placeholder="e.g., playing guitar, video games, hiking" {...field} />
+                </FormControl>
+                <FormMessage />
+            </FormItem>
+            )}
+        />
+        <FormField
+            control={form.control}
+            name="workStyle"
+            render={({ field }) => (
+            <FormItem>
+                <FormLabel>Preferred Work Style</FormLabel>
+                <FormControl>
+                <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4">
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                    <FormControl>
+                        <RadioGroupItem value="Team" />
+                    </FormControl>
+                    <FormLabel className="font-normal">Team</FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                    <FormControl>
+                        <RadioGroupItem value="Solo" />
+                    </FormControl>
+                    <FormLabel className="font-normal">Solo</FormLabel>
+                    </FormItem>
+                </RadioGroup>
+                </FormControl>
+                <FormMessage />
+            </FormItem>
+            )}
+        />
+        <FormField
+            control={form.control}
+            name="skills"
+            render={() => (
+            <FormItem>
+                <FormLabel>Your Skills</FormLabel>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                {allSkills.map((skill) => (
+                    <FormField
+                    key={skill}
+                    control={form.control}
+                    name="skills"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center space-x-3 space-y-0">
+                        <FormControl>
+                            <Checkbox
+                            checked={field.value?.includes(skill)}
+                            onCheckedChange={(checked) => {
+                                return checked
+                                ? field.onChange([...(field.value || []), skill])
+                                : field.onChange(field.value?.filter((value) => value !== skill));
+                            }}
+                            />
+                        </FormControl>
+                        <FormLabel className="font-normal">{skill}</FormLabel>
+                        </FormItem>
+                    )}
+                    />
+                ))}
+                </div>
+                <FormMessage />
+            </FormItem>
+            )}
+        />
+         <div className="flex justify-end">
+            <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                {isUpdateMode ? 'Update Profile' : 'Create My Profile'}
+            </Button>
+        </div>
+      </form>
+    </Form>
   );
 }
-
-
-const SubjectsHobbiesStep = ({ form, nextStep }: { form: any; nextStep: () => void; }) => (
-  <Card>
-    <CardHeader>
-      <CardTitle>Your Interests</CardTitle>
-      <CardDescription>What do you enjoy learning and doing?</CardDescription>
-    </CardHeader>
-    <CardContent className="space-y-8">
-      <FormField
-        control={form.control}
-        name="favoriteSubject"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Favorite Subject</FormLabel>
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              {subjects.map((subject) => {
-                const isSelected = field.value === subject;
-                return (
-                  <Button
-                    key={subject}
-                    type="button"
-                    variant={isSelected ? "default" : "secondary"}
-                    className={cn(
-                        "font-normal justify-start h-12 text-base",
-                        isSelected && "font-semibold"
-                    )}
-                    onClick={() => {
-                      field.onChange(subject);
-                    }}
-                  >
-                    {subject}
-                  </Button>
-                );
-              })}
-            </div>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-      <FormField
-        control={form.control}
-        name="hobbies"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Hobbies & Passions</FormLabel>
-            <FormControl>
-              <Input placeholder="e.g., playing guitar, video games, hiking" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-    </CardContent>
-    <CardFooter className="flex justify-end">
-      <Button type="button" onClick={nextStep}>Next</Button>
-    </CardFooter>
-  </Card>
-);
-
-
-const WorkStyleSkillsStep = ({ form, prevStep }: { form: any; prevStep: () => void }) => (
-  <Card>
-    <CardHeader>
-      <CardTitle>Your Style & Skills</CardTitle>
-      <CardDescription>How do you work best and what are you good at?</CardDescription>
-    </CardHeader>
-    <CardContent className="space-y-6">
-      <FormField
-        control={form.control}
-        name="workStyle"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Preferred Work Style</FormLabel>
-            <FormControl>
-              <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4">
-                <FormItem className="flex items-center space-x-3 space-y-0">
-                  <FormControl>
-                    <RadioGroupItem value="Team" />
-                  </FormControl>
-                  <FormLabel className="font-normal">Team</FormLabel>
-                </FormItem>
-                <FormItem className="flex items-center space-x-3 space-y-0">
-                  <FormControl>
-                    <RadioGroupItem value="Solo" />
-                  </FormControl>
-                  <FormLabel className="font-normal">Solo</FormLabel>
-                </FormItem>
-              </RadioGroup>
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-      <FormField
-        control={form.control}
-        name="skills"
-        render={() => (
-          <FormItem>
-            <FormLabel>Your Skills</FormLabel>
-            <div className="grid grid-cols-2 gap-2">
-              {allSkills.map((skill) => (
-                <FormField
-                  key={skill}
-                  control={form.control}
-                  name="skills"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value?.includes(skill)}
-                          onCheckedChange={(checked) => {
-                            return checked
-                              ? field.onChange([...(field.value || []), skill])
-                              : field.onChange(field.value?.filter((value) => value !== skill));
-                          }}
-                        />
-                      </FormControl>
-                      <FormLabel className="font-normal">{skill}</FormLabel>
-                    </FormItem>
-                  )}
-                />
-              ))}
-            </div>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-    </CardContent>
-    <CardFooter className="flex justify-between">
-      <Button type="button" variant="outline" onClick={prevStep}>Back</Button>
-      <Button type="submit">Create My Profile</Button>
-    </CardFooter>
-  </Card>
-);
 
 const LoadingState = () => (
     <Card>

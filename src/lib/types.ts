@@ -52,6 +52,7 @@ export type Career = {
 };
 
 export type SimulationResult = {
+  id?: string;
   careerId: string;
   choices: { slideId: string; optionId: string }[];
   score: Record<string, number>;

@@ -13,8 +13,8 @@ export default function ProfileSetupPage() {
   useEffect(() => {
     if (!loading) {
       if (!user) {
-        // Not logged in, send to login
-        router.replace('/login');
+        // Not logged in, handled by AuthProvider, but as a fallback:
+        router.replace('/');
       } else if (user && profile) {
         // Already has a profile, go to dashboard
         router.replace('/dashboard');

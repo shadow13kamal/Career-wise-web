@@ -16,12 +16,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
-import { Compass } from 'lucide-react';
+import { Compass, User as UserIcon, Settings, LogOut } from 'lucide-react';
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/skills', label: 'Assessments' },
-  { href: '/roadmap/data-analyst', label: 'Roadmap' }, // Example link, ideally this would be dynamic
+  { href: '/roadmap', label: 'Roadmap' },
 ];
 
 export function Header() {
@@ -31,15 +31,16 @@ export function Header() {
 
   const handleLogout = async () => {
     await auth.signOut();
-    router.push('/login');
+    router.push('/');
+    router.refresh();
   };
   
   const getInitials = (email: string | null | undefined) => {
-    if (!email) return 'U';
+    if (!email) return 'A'; // for Anonymous
     return email.charAt(0).toUpperCase();
   };
   
-  const userName = profile?.favoriteSubject || user?.email?.split('@')[0] || 'User';
+  const userName = profile?.favoriteSubject || (user?.isAnonymous ? 'Guest' : user?.email?.split('@')[0]) || 'User';
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -55,7 +56,7 @@ export function Header() {
               href={item.href}
               className={cn(
                 'transition-colors hover:text-foreground',
-                pathname.startsWith(item.href) && item.href !== '/' ? 'text-foreground font-semibold' : pathname === item.href ? 'text-foreground font-semibold' : ''
+                pathname.startsWith(item.href) && item.href !== '/dashboard' ? 'text-foreground font-semibold' : pathname === item.href ? 'text-foreground font-semibold' : ''
               )}
             >
               {item.label}
@@ -63,11 +64,11 @@ export function Header() {
           ))}
         </div >
         <div className="flex items-center gap-4">
-            {user && (
+            {user ? (
                  <DropdownMenu>
                  <DropdownMenuTrigger asChild>
                    <Avatar className="h-9 w-9 cursor-pointer">
-                       <AvatarImage src={`https://i.pravatar.cc/150?u=${user?.uid}`} alt={userName} />
+                       <AvatarImage src={!user.isAnonymous ? `https://i.pravatar.cc/150?u=${user?.uid}` : ''} alt={userName} />
                        <AvatarFallback className="bg-muted text-muted-foreground font-semibold">
                            {getInitials(user?.email)}
                        </AvatarFallback>
@@ -76,12 +77,23 @@ export function Header() {
                  <DropdownMenuContent align="end" className="w-56">
                    <DropdownMenuLabel>Hi, {userName}!</DropdownMenuLabel>
                    <DropdownMenuSeparator />
-                   <DropdownMenuItem onClick={() => router.push('/profile-setup')}>Profile</DropdownMenuItem>
-                   <DropdownMenuItem>Settings</DropdownMenuItem>
+                   <DropdownMenuItem onClick={() => router.push('/profile')}>
+                     <UserIcon className="mr-2 h-4 w-4" />
+                     <span>Profile</span>
+                   </DropdownMenuItem>
+                   <DropdownMenuItem>
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Settings</span>
+                   </DropdownMenuItem>
                    <DropdownMenuSeparator />
-                   <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
+                   <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                   </DropdownMenuItem>
                  </DropdownMenuContent>
                </DropdownMenu>
+            ) : (
+              <Button onClick={() => router.push('/login')}>Get Started</Button>
             )}
         </div>
       </nav>
