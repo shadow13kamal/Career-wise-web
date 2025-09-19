@@ -8,8 +8,7 @@ import { CareerCard } from '@/components/career-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { refineCareerRecommendations } from '@/ai/flows/refine-career-recommendations';
 import { useToast } from '@/hooks/use-toast';
-import { Button } from '@/components/ui/button';
-import { RefreshCw } from 'lucide-react';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 export default function DashboardPage() {
   const { user, profile } = useAuth();
@@ -57,33 +56,44 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="container mx-auto p-4 md:p-8">
+    <div className="container mx-auto flex-grow px-6 py-12">
       <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold text-foreground">Your Personalized Career Dashboard</h1>
-        <p className="text-lg text-muted-foreground mt-2">
+        <h1 className="text-4xl md:text-5xl font-bold text-gray-800">Your Personalized Career Dashboard</h1>
+        <p className="text-lg text-gray-500 mt-4">
           Based on your latest assessment, here are your top career matches.
         </p>
       </div>
 
-
       {loading ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Skeleton className="h-64 rounded-lg" />
-          <Skeleton className="h-64 rounded-lg" />
-          <Skeleton className="h-64 rounded-lg" />
-          <Skeleton className="h-64 rounded-lg" />
+        <div className="flex justify-center gap-8">
+          <Skeleton className="h-[280px] w-[320px] rounded-2xl" />
+          <Skeleton className="h-[280px] w-[320px] rounded-2xl" />
+          <Skeleton className="h-[280px] w-[320px] rounded-2xl" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {recommendations.map((rec, index) => (
-            <CareerCard
-              key={index}
-              recommendation={rec}
-              profile={profile as UserProfile}
-              onRefineClick={handleRefine}
-            />
-          ))}
-        </div>
+        <Carousel
+          opts={{
+            align: 'start',
+            loop: true,
+          }}
+          className="w-full"
+        >
+          <CarouselContent className="-ml-4">
+            {recommendations.map((rec, index) => (
+              <CarouselItem key={index} className="pl-4 md:basis-1/2 lg:basis-1/3">
+                 <div className="p-1">
+                    <CareerCard
+                        recommendation={rec}
+                        profile={profile as UserProfile}
+                        onRefineClick={handleRefine}
+                    />
+                 </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="hidden sm:flex" />
+          <CarouselNext className="hidden sm:flex" />
+        </Carousel>
       )}
     </div>
   );

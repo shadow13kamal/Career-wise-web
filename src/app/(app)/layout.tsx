@@ -1,11 +1,13 @@
+import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { ReactNode } from 'react';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-screen flex-col">
+    <div className="relative flex size-full min-h-screen flex-col overflow-x-hidden bg-[#f0f9ff]">
       <Header />
-      <main className="flex-1 overflow-y-auto bg-muted/40 pt-8">{children}</main>
+      <main className="flex-grow">{children}</main>
+      <Footer />
     </div>
   );
 }
