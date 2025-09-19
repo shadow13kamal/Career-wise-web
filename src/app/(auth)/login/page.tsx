@@ -86,9 +86,9 @@ export default function LoginPage() {
         title: 'Account Created',
         description: "You're now signed up!",
       });
-      router.push('/profile-setup');
+      router.push('/');
       router.refresh();
-    } catch (error: any)
+    } catch (error: any) {
       toast({
         title: 'Sign Up Failed',
         description: error.message,
