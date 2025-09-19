@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,7 +18,7 @@ import { useAuth } from '@/context/auth-context';
 import { saveUserProfile, saveCareerRecommendations } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { generateCareerRecommendations } from '@/ai/flows/generate-career-recommendations';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 const subjects = ['Math', 'Science', 'History', 'Art', 'Literature', 'Computer Science'];
 const allSkills = ['Communication', 'Coding', 'Creativity', 'Problem Solving', 'Leadership'];
@@ -103,18 +104,23 @@ export function ProfileForm() {
 }
 
 const WelcomeStep = ({ nextStep }: { nextStep: () => void }) => (
-  <Card>
-    <CardHeader>
-      <CardTitle className="text-3xl font-bold text-center">Welcome to CareerWise Navigator</CardTitle>
-      <CardDescription className="text-center">Let's build your profile to find the perfect career path for you.</CardDescription>
+  <Card className="border-0 shadow-none bg-transparent">
+    <CardHeader className="items-center text-center p-0 mb-8">
+      <Image 
+        src="https://picsum.photos/seed/career-maze/400/300"
+        alt="Person looking thoughtful about career options"
+        width={400}
+        height={300}
+        className="rounded-lg mb-8"
+        data-ai-hint="illustration person"
+      />
+      <CardTitle className="text-4xl font-bold">Lost in the maze of career options?</CardTitle>
+      <CardDescription className="text-lg text-muted-foreground mt-2">
+        We get it. It's confusing. Let's find your path together.
+      </CardDescription>
     </CardHeader>
-    <CardContent>
-      <div className="flex justify-center">
-        <Sparkles className="h-24 w-24 text-primary" />
-      </div>
-    </CardContent>
-    <CardFooter>
-      <Button onClick={nextStep} className="w-full" size="lg">Get Started</Button>
+    <CardFooter className="p-0">
+      <Button onClick={nextStep} className="w-full bg-gradient-to-r from-blue-500 to-green-500 text-white" size="lg">Start Your Journey</Button>
     </CardFooter>
   </Card>
 );
