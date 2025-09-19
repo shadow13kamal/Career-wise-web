@@ -57,7 +57,7 @@ export function Header() {
 
   const handleLogout = async () => {
     await auth.signOut();
-    router.push('/');
+    window.location.href = '/';
   };
   
   const getInitials = (name?: string | null) => {
