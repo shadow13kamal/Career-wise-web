@@ -72,7 +72,7 @@ export function Header() {
               {item.label}
             </Link>
           ))}
-        </nav>
+        </div >
         <div className="flex items-center gap-4">
             <Button className="hidden md:block bg-gradient-to-r from-blue-500 to-green-400 text-white font-semibold px-6 py-2 rounded-full hover:shadow-lg transition-shadow h-auto">
                 Hi, {userName}!
