@@ -3,14 +3,14 @@
 import * as React from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import type { CareerRecommendation, RoadmapStep, UserProfile } from '@/lib/types';
-import { CheckCircle, ArrowRight, TrendingUp } from 'lucide-react';
+import type { CareerRecommendation, UserProfile } from '@/lib/types';
+import { CheckCircle, ArrowRight, TrendingUp, DollarSign, Clock, BarChart } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Badge } from './ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 import { cn } from '@/lib/utils';
-import { useAuth } from '@/context/auth-context';
-import { Checkbox } from './ui/checkbox';
+import { SimulateModal } from './simulate-modal';
+
 
 type CareerCardProps = {
   recommendation: CareerRecommendation;
@@ -41,58 +41,25 @@ const FitBadge = ({ percentage }: { percentage: number }) => {
   );
 };
 
-const RoadmapChecklist = ({ roadmap, careerTitle }: { roadmap: RoadmapStep[], careerTitle: string }) => {
-    const { user } = useAuth();
-    const [steps, setSteps] = useState(roadmap);
-  
-    const handleStepToggle = async (stepId: string, completed: boolean) => {
-      if (!user) return;
-      
-      const updatedSteps = steps.map(step => 
-        step.id === stepId ? { ...step, completed } : step
-      );
-      setSteps(updatedSteps);
-      
-      // This is a simplified update. In a real app, you would call an action to update the specific career roadmap.
-      console.log(`Toggled step ${stepId} for career ${careerTitle} to ${completed}`);
-    };
-
-    if (!steps || steps.length === 0) {
-      return <p className="text-sm text-muted-foreground">No roadmap available for {careerTitle}.</p>;
-    }
-  
-    return (
-      <div className="space-y-3">
-        {steps.map(step => (
-          <div key={step.id} className="flex items-start gap-3">
-             <Checkbox
-                id={`step-${step.id}`}
-                checked={step.completed}
-                onCheckedChange={(checked) => handleStepToggle(step.id, !!checked)}
-                className="mt-1"
-              />
-            <div className="grid gap-0.5">
-                <label htmlFor={`step-${step.id}`} className={cn("font-medium", step.completed && "line-through text-muted-foreground")}>{step.title}</label>
-                <p className="text-sm text-muted-foreground">{step.description}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-};
-
 
 export function CareerCard({ recommendation, profile }: CareerCardProps) {
   const router = useRouter();
+  const [isSimulateModalOpen, setIsSimulateModalOpen] = useState(false);
 
   const handleAnalyzeFit = () => {
     router.push('/skills');
   }
-
   const careerId = recommendation.jobTitle.toLowerCase().replace(/\s+/g, '-');
 
+
   const handleSimulateCareer = () => {
-    router.push(`/roadmap/${careerId}`);
+    setIsSimulateModalOpen(true);
+  };
+  
+  const handleSaveRoadmap = () => {
+      // In a real app, this would call an action to save the roadmap to user's profile
+      console.log(`Roadmap for ${careerId} saved.`);
+      router.push(`/roadmap/${careerId}`);
   };
 
   return (
@@ -104,6 +71,12 @@ export function CareerCard({ recommendation, profile }: CareerCardProps) {
                     <FitBadge percentage={recommendation.fitPercentage} />
                 </div>
                 <p className="text-muted-foreground mb-6 text-sm h-10">{recommendation.shortDescription}</p>
+
+                <div className="flex items-center gap-2 text-muted-foreground text-sm mb-6">
+                    <span className="flex items-center gap-1"><BarChart className="h-4 w-4 text-primary"/> Demand</span>
+                    <span className="flex items-center gap-1"><Clock className="h-4 w-4 text-primary"/> 2-3 Yrs</span>
+                    <span className="flex items-center gap-1"><DollarSign className="h-4 w-4 text-primary"/> High</span>
+                </div>
 
                 <div className="flex flex-col gap-3">
                     <Button 
@@ -135,13 +108,20 @@ export function CareerCard({ recommendation, profile }: CareerCardProps) {
                             <p className="text-sm text-muted-foreground">High demand with an estimated 15% growth in the next 5 years.</p>
                         </div>
                         <div>
-                            <h4 className="font-semibold mb-3 flex items-center gap-2"><ArrowRight className="h-4 w-4"/>Sample Roadmap</h4>
-                            <RoadmapChecklist roadmap={recommendation.sampleRoadmap ?? []} careerTitle={recommendation.jobTitle}/>
+                             <Button onClick={handleSaveRoadmap} size="sm" className="w-full">
+                                <ArrowRight className="mr-2 h-4 w-4" /> Save & View Full Roadmap
+                            </Button>
                         </div>
                     </AccordionContent>
                 </AccordionItem>
             </Accordion>
         </div>
+        <SimulateModal
+            isOpen={isSimulateModalOpen}
+            onClose={() => setIsSimulateModalOpen(false)}
+            careerId={careerId}
+            careerTitle={recommendation.jobTitle}
+        />
     </>
   );
 }

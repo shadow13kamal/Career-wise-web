@@ -130,6 +130,7 @@ export async function saveSimulationResult(uid: string, result: Omit<SimulationR
             createdAt: Date.now(),
         };
         const docRef = await addDoc(simulationsColRef, finalResult);
+        revalidatePath('/profile');
         return docRef.id;
     } catch (error) {
         console.error("Error saving simulation result:", error);
@@ -156,7 +157,7 @@ export async function getSimulationHistory(uid: string): Promise<SimulationResul
 
 export async function getRoadmapForCareer(uid: string, careerId: string): Promise<UserRoadmap | null> {
     try {
-        const roadmapDocRef = doc(db, 'users', uid, 'roadmap', careerId);
+        const roadmapDocRef = doc(db, 'users', uid, 'roadmaps', careerId);
         const docSnap = await getDoc(roadmapDocRef);
         if (docSnap.exists()) {
             return docSnap.data() as UserRoadmap;
@@ -170,19 +171,19 @@ export async function getRoadmapForCareer(uid: string, careerId: string): Promis
 
 export async function updateRoadmapForCareer(uid: string, careerId: string, stepId: string, completed: boolean): Promise<void> {
     try {
-        const roadmapDocRef = doc(db, 'users', uid, 'roadmap', careerId);
-        const roadmapData: UserRoadmap = {
-            steps: {
-                [stepId]: {
-                    completed,
-                    completedAt: completed ? Date.now() : null
-                }
-            },
-            updatedAt: Date.now()
+        const roadmapDocRef = doc(db, 'users', uid, 'roadmaps', careerId);
+        const newStepData = {
+            [stepId]: {
+                completed,
+                completedAt: completed ? Date.now() : null
+            }
         };
 
-        // Use set with merge to create or update the document and nested step field
-        await setDoc(roadmapDocRef, { steps: roadmapData.steps }, { merge: true });
+        await setDoc(roadmapDocRef, { 
+            steps: newStepData,
+            updatedAt: Date.now()
+        }, { merge: true });
+        
         revalidatePath(`/roadmap/${careerId}`);
     } catch (error) {
         console.error("Error updating roadmap step:", error);

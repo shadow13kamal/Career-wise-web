@@ -13,8 +13,8 @@ export default function RoadmapRedirectPage() {
     if (!loading) {
       if (user) {
         // In a real app, you might fetch the user's primary career goal
-        // and redirect to that specific roadmap. For now, we'll use a default.
-        router.replace('/roadmap/data-analyst');
+        // and redirect to that specific roadmap. For now, we'll redirect to dashboard.
+        router.replace('/dashboard');
       } else {
         router.replace('/login');
       }
