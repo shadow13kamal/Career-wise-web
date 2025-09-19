@@ -30,6 +30,35 @@ const softwareEngineerRoadmap: RoadmapMilestone[] = [
   }
 ];
 
+const uiUxDesignerRoadmap: RoadmapMilestone[] = [
+  {
+    id: 'uiux-phase1',
+    title: 'Phase 1: Understanding the Core Principles',
+    steps: [
+      { id: 'uiux-1', title: 'Learn UI/UX Fundamentals', description: 'Study core concepts like user-centered design, color theory, typography, and layout.', estimatedTime: '3 weeks', difficulty: 'Easy', skillTags: ['UI', 'UX', 'Design Theory'], completed: false },
+      { id: 'uiux-2', title: 'Master a Design Tool', description: 'Become proficient in Figma, Sketch, or Adobe XD. Focus on creating wireframes, mockups, and prototypes.', estimatedTime: '4 weeks', difficulty: 'Medium', skillTags: ['Figma', 'Prototyping'], completed: false },
+      { id: 'uiux-3', title: 'Conduct User Research', description: 'Learn how to create user personas, conduct surveys, and perform user interviews to understand user needs.', estimatedTime: '3 weeks', difficulty: 'Medium', skillTags: ['User Research', 'Empathy'], completed: false },
+    ],
+  },
+  {
+    id: 'uiux-phase2',
+    title: 'Phase 2: Designing & Prototyping',
+    steps: [
+      { id: 'uiux-4', title: 'Design Your First Mobile App', description: 'Create a complete design for a simple mobile app, from initial wireframes to high-fidelity mockups.', estimatedTime: '6 weeks', difficulty: 'Hard', skillTags: ['Mobile Design', 'Portfolio'], completed: false },
+      { id: 'uiux-5', title: 'Build an Interactive Prototype', description: 'Turn your designs into a clickable prototype using Figma or a similar tool to simulate user flows.', estimatedTime: '2 weeks', difficulty: 'Medium', skillTags: ['Prototyping', 'Interaction Design'], completed: false },
+      { id: 'uiux-6', title: 'Learn about Design Systems', description: 'Understand how to create and use a design system to maintain consistency across a product.', estimatedTime: '3 weeks', difficulty: 'Medium', skillTags: ['Design Systems', 'UI Patterns'], completed: false },
+    ],
+  },
+  {
+    id: 'uiux-phase3',
+    title: 'Phase 3: Testing & Portfolio',
+    steps: [
+        { id: 'uiux-7', title: 'Conduct Usability Testing', description: 'Test your prototype with real users to gather feedback and identify areas for improvement.', estimatedTime: '2 weeks', difficulty: 'Medium', skillTags: ['Usability Testing', 'Feedback'], completed: false },
+        { id: 'uiux-8', title: 'Build Your Portfolio Website', description: 'Showcase your best work. Create detailed case studies that explain your design process.', estimatedTime: '4 weeks', difficulty: 'Medium', skillTags: ['Portfolio', 'Storytelling'], completed: false },
+    ]
+  }
+];
+
 
 const mockCareers: Career[] = [
   {
@@ -108,7 +137,18 @@ const mockCareers: Career[] = [
       },
     },
   },
-  // Add more mock careers here...
+  {
+    id: 'ui/ux-designer',
+    title: 'UI/UX Designer',
+    shortDescription: 'Creates user-friendly interfaces and engaging experiences.',
+    canonicalSkills: ['Creativity', 'Problem Solving', 'Communication'],
+    demandIndicator: 'high',
+    sampleRoadmap: uiUxDesignerRoadmap,
+    simulation: {
+      slides: [],
+      scoringRules: {},
+    },
+  },
 ];
 
 export async function getMockCareerById(id: string): Promise<Career | null> {

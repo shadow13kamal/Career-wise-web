@@ -21,7 +21,6 @@ import { Compass, User as UserIcon, Settings, LogOut } from 'lucide-react';
 const navItems = [
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/skills', label: 'Assessments' },
-  { href: '/roadmap', label: 'Roadmap' },
 ];
 
 export function Header() {
@@ -32,7 +31,6 @@ export function Header() {
   const handleLogout = async () => {
     await auth.signOut();
     router.push('/');
-    router.refresh();
   };
   
   const getInitials = (email: string | null | undefined) => {

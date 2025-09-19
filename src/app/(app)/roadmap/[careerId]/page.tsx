@@ -17,6 +17,7 @@ import { useSearchParams, useParams, useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
+import { Quiz } from '@/components/quiz';
 
 function RoadmapContent() {
   const { user, loading: authLoading } = useAuth();
@@ -91,7 +92,7 @@ function RoadmapContent() {
   const completedStepsCount = allSteps.filter(step => userRoadmap?.steps[step.id]?.completed).length;
   const progressPercentage = allSteps.length > 0 ? (completedStepsCount / allSteps.length) * 100 : 0;
   
-  const insightMessage = insight ? career?.simulation.scoringRules[insight] : null;
+  const insightMessage = insight && career?.simulation?.scoringRules ? career?.simulation.scoringRules[insight] : null;
 
   return (
     <div className="container mx-auto p-4 md:p-8">
@@ -146,6 +147,10 @@ function RoadmapContent() {
                   />
               ))}
           </div>
+        )}
+
+        {progressPercentage === 100 && (
+          <Quiz careerTitle={career.title} />
         )}
         </>
       ) : (
