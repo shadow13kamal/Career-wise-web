@@ -1,7 +1,7 @@
 'use client';
 
-import { PolarGrid, PolarAngleAxis, Radar, RadarChart, Legend, Tooltip } from 'recharts';
-import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import { PolarGrid, PolarAngleAxis, Radar, RadarChart, Legend } from 'recharts';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import type { SkillsAnalysis } from '@/lib/types';
 
 interface SkillsChartProps {
