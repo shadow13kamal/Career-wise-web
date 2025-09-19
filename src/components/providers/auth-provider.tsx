@@ -27,17 +27,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setUser(null);
         setProfile(null);
-        try {
-          // Temporarily removed to prevent app crash if Anonymous Auth is not enabled.
-          // You will need to enable Anonymous Auth in Firebase Console for the app to work correctly.
-          // await signInAnonymously(auth);
-        } catch (error: any) {
-          if (error.code === 'auth/configuration-not-found') {
-            console.error(
-              'Firebase Anonymous Authentication is not enabled. Please enable it in your Firebase project settings.'
-            );
-          }
-        }
       }
       setLoading(false);
     });

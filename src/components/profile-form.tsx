@@ -33,8 +33,11 @@ const profileSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
-export function ProfileForm() {
-  const [step, setStep] = useState(0);
+// This component is now used for two things:
+// 1. The initial landing page (WelcomeStep) for logged-out users.
+// 2. The multi-step profile creation form for logged-in users without a profile.
+export function ProfileForm({ isSetupFlow = false }: { isSetupFlow?: boolean }) {
+  const [step, setStep] = useState(isSetupFlow ? 1 : 0); // Start at step 1 if it's the setup flow
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { user } = useAuth();
   const router = useRouter();
@@ -53,6 +56,7 @@ export function ProfileForm() {
   const onSubmit = async (data: ProfileFormValues) => {
     if (!user) {
       toast({ title: 'Error', description: 'You must be signed in.', variant: 'destructive' });
+      router.push('/login');
       return;
     }
     setIsSubmitting(true);
@@ -77,7 +81,7 @@ export function ProfileForm() {
   const prevStep = () => setStep((s) => s - 1);
 
   const steps = [
-    <WelcomeStep key="welcome" nextStep={nextStep} />,
+    <WelcomeStep key="welcome" />,
     <SubjectsHobbiesStep key="subjects" form={form} nextStep={nextStep} prevStep={prevStep} />,
     <WorkStyleSkillsStep key="workstyle" form={form} prevStep={prevStep} />,
   ];
@@ -108,27 +112,31 @@ export function ProfileForm() {
   );
 }
 
-const WelcomeStep = ({ nextStep }: { nextStep: () => void }) => (
-    <Card className="border-0 shadow-none bg-transparent">
-      <CardHeader className="items-center text-center p-0 mb-8">
-        <Image 
-          src="https://picsum.photos/seed/career-compass/600/400"
-          alt="A stylized compass pointing towards a bright future"
-          width={600}
-          height={400}
-          className="rounded-lg mb-8"
-          data-ai-hint="illustration compass"
-        />
-        <CardTitle className="text-4xl font-bold">Find Your True North</CardTitle>
-        <CardDescription className="text-lg text-muted-foreground mt-2 max-w-sm">
-          Navigating the world of careers can be tough. Let us be your compass.
-        </CardDescription>
-      </CardHeader>
-      <CardFooter className="p-0">
-        <Button onClick={nextStep} className="w-full" size="lg">Chart My Course</Button>
-      </CardFooter>
-    </Card>
-);
+const WelcomeStep = () => {
+    const router = useRouter();
+    return (
+        <Card className="border-0 shadow-none bg-transparent">
+        <CardHeader className="items-center text-center p-0 mb-8">
+            <Image 
+            src="https://picsum.photos/seed/career-compass/600/400"
+            alt="A stylized compass pointing towards a bright future"
+            width={600}
+            height={400}
+            className="rounded-lg mb-8"
+            data-ai-hint="illustration compass"
+            />
+            <CardTitle className="text-4xl font-bold">Find Your True North</CardTitle>
+            <CardDescription className="text-lg text-muted-foreground mt-2 max-w-sm">
+            Navigating the world of careers can be tough. Let us be your compass.
+            </CardDescription>
+        </CardHeader>
+        <CardFooter className="p-0">
+            <Button onClick={() => router.push('/login')} className="w-full" size="lg">Chart My Course</Button>
+        </CardFooter>
+        </Card>
+    );
+};
+
 
 const SubjectsHobbiesStep = ({ form, nextStep, prevStep }: { form: any; nextStep: () => void; prevStep: () => void }) => (
   <Card>
