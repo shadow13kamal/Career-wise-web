@@ -1,0 +1,187 @@
+'use client';
+
+import { useEffect, useState, useTransition, Suspense } from 'react';
+import { useAuth } from '@/context/auth-context';
+import { getCareer, getRoadmapForCareer, updateRoadmapForCareer } from '@/lib/actions';
+import type { RoadmapStep, Career, UserRoadmap } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ExternalLink, AlertCircle } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useSearchParams } from 'next/navigation';
+
+function RoadmapContent({ params }: { params: { careerId: string } }) {
+  const { user, loading: authLoading } = useAuth();
+  const [career, setCareer] = useState<Career | null>(null);
+  const [userRoadmap, setUserRoadmap] = useState<UserRoadmap | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isPending, startTransition] = useTransition();
+  const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const insight = searchParams.get('insight');
+
+  const careerId = params.careerId;
+
+  useEffect(() => {
+    async function fetchRoadmapData() {
+      if (user?.uid && careerId) {
+        setLoading(true);
+        try {
+          const careerData = await getCareer(careerId as string);
+          setCareer(careerData);
+
+          const userRoadmapData = await getRoadmapForCareer(user.uid, careerId as string);
+          setUserRoadmap(userRoadmapData);
+
+        } catch (error) {
+            toast({ title: "Error", description: "Failed to load roadmap details.", variant: "destructive" });
+        } finally {
+          setLoading(false);
+        }
+      }
+    }
+
+    if (!authLoading) {
+      if (user) {
+        fetchRoadmapData();
+      } else {
+        setLoading(false);
+      }
+    }
+  }, [user, authLoading, toast, careerId]);
+
+  const handleStepToggle = (stepId: string, completed: boolean) => {
+    if (!user || !career) return;
+    
+    // Optimistic update
+    const newSteps = { ...userRoadmap?.steps, [stepId]: { completed, completedAt: completed ? Date.now() : null } };
+    setUserRoadmap(prev => ({ steps: newSteps, updatedAt: Date.now() }));
+
+    startTransition(async () => {
+      try {
+        await updateRoadmapForCareer(user.uid, career.id, stepId, completed);
+      } catch (error) {
+        toast({ title: "Error", description: "Failed to update step.", variant: "destructive" });
+        // Revert optimistic update
+        setUserRoadmap(prev => {
+            const revertedSteps = { ...prev?.steps };
+            if (revertedSteps[stepId]) {
+                revertedSteps[stepId].completed = !completed;
+                revertedSteps[stepId].completedAt = null;
+            }
+            return { steps: revertedSteps, updatedAt: prev?.updatedAt || Date.now() };
+        });
+      }
+    });
+  };
+
+  const allSteps = career?.sampleRoadmap ?? [];
+  const completedStepsCount = allSteps.filter(step => userRoadmap?.steps[step.id]?.completed).length;
+  const progressPercentage = allSteps.length > 0 ? (completedStepsCount / allSteps.length) * 100 : 0;
+  
+  const insightMessage = insight ? career?.simulation.scoringRules[insight] : null;
+
+  return (
+    <div className="container mx-auto p-4 md:p-8">
+      {loading && !career ? (
+        <>
+            <Skeleton className="h-10 w-3/4 mb-2" />
+            <Skeleton className="h-6 w-1/2 mb-8" />
+            <Skeleton className="h-60 w-full" />
+        </>
+      ) : career ? (
+        <>
+        <h1 className="text-3xl font-bold text-foreground mb-2">Your Learning Roadmap: {career.title}</h1>
+        <p className="text-lg text-muted-foreground mb-8">
+            Follow these steps to level-up your skills and prepare for your future career.
+        </p>
+
+        {insightMessage && (
+            <Alert className="mb-8 bg-primary/10 border-primary/20">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle className="font-semibold">From Your Simulation</AlertTitle>
+                <AlertDescription>{insightMessage}</AlertDescription>
+            </Alert>
+        )}
+
+        <Card>
+            <CardHeader>
+            <CardTitle>Next Steps</CardTitle>
+            <div className="flex items-center gap-4 pt-2">
+                <Progress value={progressPercentage} className="w-full" />
+                <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">
+                {completedStepsCount} / {allSteps.length}
+                </span>
+            </div>
+            </CardHeader>
+            <CardContent>
+                {loading ? (
+                    <div className="space-y-4">
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                    </div>
+                ) : (
+                    <ul className="space-y-4">
+                    {allSteps.map(step => {
+                        const isCompleted = userRoadmap?.steps[step.id]?.completed ?? false;
+                        return (
+                            <li key={step.id}>
+                            <div
+                                className={cn(
+                                    "flex items-start gap-4 rounded-lg border p-4 transition-colors",
+                                    isCompleted && "bg-primary/10 border-primary/20"
+                                )}
+                            >
+                                <Checkbox
+                                id={`step-${step.id}`}
+                                checked={isCompleted}
+                                onCheckedChange={(checked) => handleStepToggle(step.id, !!checked)}
+                                className="mt-1"
+                                disabled={isPending}
+                                />
+                                <div className="grid gap-1.5 flex-1">
+                                <label
+                                    htmlFor={`step-${step.id}`}
+                                    className={cn("text-base font-semibold leading-none", isCompleted && "line-through text-muted-foreground")}
+                                >
+                                    {step.title}
+                                </label>
+                                <p className="text-sm text-muted-foreground">{step.description}</p>
+                                </div>
+                                {step.link && (
+                                <a href={step.link} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                                    <ExternalLink className="h-5 w-5" />
+                                </a>
+                                )}
+                            </div>
+                            </li>
+                        )
+                    })}
+                    </ul>
+                )}
+            </CardContent>
+        </Card>
+        </>
+      ) : (
+        <div className="text-center">
+            <h1 className="text-2xl font-bold">Roadmap not found</h1>
+            <p className="text-muted-foreground">We couldn't find a roadmap for this career path.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+export default function RoadmapPage({ params }: { params: { careerId: string } }) {
+    return (
+        <Suspense fallback={<div className="flex h-screen w-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
+            <RoadmapContent params={params} />
+        </Suspense>
+    )
+}

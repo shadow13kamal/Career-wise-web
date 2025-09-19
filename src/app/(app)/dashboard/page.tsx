@@ -65,9 +65,9 @@ export default function DashboardPage() {
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <Skeleton className="h-[320px] w-full rounded-2xl" />
-          <Skeleton className="h-[320px] w-full rounded-2xl" />
-          <Skeleton className="h-[320px] w-full rounded-2xl" />
+          <Skeleton className="h-[380px] w-full rounded-2xl" />
+          <Skeleton className="h-[380px] w-full rounded-2xl" />
+          <Skeleton className="h-[380px] w-full rounded-2xl" />
         </div>
       ) : recommendations.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

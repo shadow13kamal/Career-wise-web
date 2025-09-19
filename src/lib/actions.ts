@@ -1,10 +1,11 @@
 'use server';
 
 import { db } from '@/lib/firebase';
-import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
-import type { UserProfile, RoadmapStep, CareerRecommendation, SkillsAnalysis } from '@/lib/types';
+import { doc, setDoc, getDoc, updateDoc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import type { UserProfile, RoadmapStep, CareerRecommendation, SkillsAnalysis, SimulationResult, UserRoadmap, Career } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 import { generateLearningRoadmap } from '@/ai/flows/generate-learning-roadmap';
+import { getMockCareerById } from './mock-data';
 
 export async function saveUserProfile(uid: string, profile: UserProfile) {
   try {
@@ -28,7 +29,6 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
         return null;
     } catch (error) {
         console.error("Error getting user profile:", error);
-        // Return null instead of throwing, so the app can handle cases where profile doesn't exist.
         return null;
     }
 }
@@ -41,7 +41,6 @@ export async function getRoadmap(uid: string): Promise<RoadmapStep[]> {
     return userDoc.data().roadmap;
   }
   
-  // If no roadmap, generate one.
   const profile = await getUserProfile(uid);
   if (profile) {
     const newRoadmap = await generateLearningRoadmap({ favoriteSubject: profile.favoriteSubject });
@@ -51,7 +50,6 @@ export async function getRoadmap(uid: string): Promise<RoadmapStep[]> {
     }
   }
 
-  // Fallback to a generic roadmap if generation fails or no profile
   const defaultRoadmap: RoadmapStep[] = [
     { id: 'course', title: 'Complete an online course', description: 'Find a free course on a topic you are interested in.', completed: false, link: 'https://www.coursera.org/' },
     { id: 'project', title: 'Build a small project', description: 'Apply your new skills to create something.', completed: false },
@@ -115,4 +113,61 @@ export async function getSkillsAnalysis(uid: string): Promise<SkillsAnalysis | n
         return userDoc.data().analysis;
     }
     return null;
+}
+
+export async function getCareer(careerId: string): Promise<Career | null> {
+  // In a real app, this would fetch from a global `careers` collection.
+  // For this demo, we use a mock data service.
+  return getMockCareerById(careerId);
+}
+
+export async function saveSimulationResult(uid: string, result: Omit<SimulationResult, 'createdAt'>): Promise<string> {
+    try {
+        const simulationsColRef = collection(db, 'users', uid, 'simulations');
+        const finalResult: SimulationResult = {
+            ...result,
+            createdAt: Date.now(),
+        };
+        const docRef = await addDoc(simulationsColRef, finalResult);
+        return docRef.id;
+    } catch (error) {
+        console.error("Error saving simulation result:", error);
+        throw new Error("Could not save simulation result.");
+    }
+}
+
+export async function getRoadmapForCareer(uid: string, careerId: string): Promise<UserRoadmap | null> {
+    try {
+        const roadmapDocRef = doc(db, 'users', uid, 'roadmap', careerId);
+        const docSnap = await getDoc(roadmapDocRef);
+        if (docSnap.exists()) {
+            return docSnap.data() as UserRoadmap;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error fetching roadmap:", error);
+        return null;
+    }
+}
+
+export async function updateRoadmapForCareer(uid: string, careerId: string, stepId: string, completed: boolean): Promise<void> {
+    try {
+        const roadmapDocRef = doc(db, 'users', uid, 'roadmap', careerId);
+        const roadmapData: UserRoadmap = {
+            steps: {
+                [stepId]: {
+                    completed,
+                    completedAt: completed ? Date.now() : null
+                }
+            },
+            updatedAt: Date.now()
+        };
+
+        // Use set with merge to create or update the document and nested step field
+        await setDoc(roadmapDocRef, { steps: roadmapData.steps }, { merge: true });
+        revalidatePath(`/roadmap/${careerId}`);
+    } catch (error) {
+        console.error("Error updating roadmap step:", error);
+        throw new Error("Could not update roadmap step.");
+    }
 }

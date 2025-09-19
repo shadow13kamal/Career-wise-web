@@ -21,7 +21,7 @@ import { Compass } from 'lucide-react';
 const navItems = [
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/skills', label: 'Assessments' },
-  { href: '/roadmap', label: 'Roadmap' },
+  { href: '/roadmap/data-analyst', label: 'Roadmap' }, // Example link, ideally this would be dynamic
 ];
 
 export function Header() {
@@ -55,7 +55,7 @@ export function Header() {
               href={item.href}
               className={cn(
                 'transition-colors hover:text-foreground',
-                pathname === item.href ? 'text-foreground font-semibold' : ''
+                pathname.startsWith(item.href) && item.href !== '/' ? 'text-foreground font-semibold' : pathname === item.href ? 'text-foreground font-semibold' : ''
               )}
             >
               {item.label}
