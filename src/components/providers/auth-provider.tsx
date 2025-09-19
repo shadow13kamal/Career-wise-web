@@ -15,14 +15,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setLoading(true);
+      setUser(user);
+      setProfile(null); // Reset profile on auth change
       if (user) {
-        setUser(user);
-        // Fetch profile using server action to avoid client-side SDK issues
-        const userProfile = await getUserProfile(user.uid);
-        setProfile(userProfile);
-      } else {
-        setUser(null);
-        setProfile(null);
+        // The profile will be loaded by the page components that need it.
+        // This avoids client-side Firestore calls on initial load.
       }
       setLoading(false);
     });
@@ -30,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
-  const value = { user, profile, loading };
+  const value = { user, profile, loading, setProfile };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

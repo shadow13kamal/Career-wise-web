@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth-context';
 import { SkillsChart } from '@/components/skills-chart';
-import { getSkillsAnalysis, saveSkillsAnalysis } from '@/lib/actions';
+import { getSkillsAnalysis, saveSkillsAnalysis, getUserProfile } from '@/lib/actions';
 import type { SkillsAnalysis } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,7 +17,7 @@ const defaultMarketDemand = [
 ];
 
 export default function SkillsPage() {
-  const { user, profile } = useAuth();
+  const { user, profile, setProfile } = useAuth();
   const [skillsData, setSkillsData] = useState<SkillsAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,9 +25,18 @@ export default function SkillsPage() {
     const fetchOrGenerateData = async () => {
       if (user?.uid) {
         setLoading(true);
+        let currentProfile = profile;
+        if (!currentProfile) {
+            currentProfile = await getUserProfile(user.uid);
+            if (currentProfile) {
+                setProfile(currentProfile);
+            }
+        }
+        
         let data = await getSkillsAnalysis(user.uid);
-        if (!data && profile) {
-          const userSkills = profile.skills.map(skill => ({
+        
+        if (!data && currentProfile) {
+          const userSkills = currentProfile.skills.map(skill => ({
             subject: skill,
             value: Math.floor(Math.random() * 41) + 40, // Random value 40-80
           }));
@@ -47,7 +56,7 @@ export default function SkillsPage() {
       }
     };
     fetchOrGenerateData();
-  }, [user, profile]);
+  }, [user, profile, setProfile]);
 
   return (
     <div className="container mx-auto p-4 md:p-8">

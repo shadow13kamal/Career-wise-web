@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth-context';
-import { getCareerRecommendations } from '@/lib/actions';
+import { getCareerRecommendations, getUserProfile } from '@/lib/actions';
 import type { CareerRecommendation, UserProfile } from '@/lib/types';
 import { CareerCard } from '@/components/career-card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -11,24 +11,39 @@ import { useToast } from '@/hooks/use-toast';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 export default function DashboardPage() {
-  const { user, profile } = useAuth();
+  const { user, profile, setProfile } = useAuth();
   const [recommendations, setRecommendations] = useState<CareerRecommendation[]>([]);
   const [loading, setLoading] = useState(true);
   const [isRefining, setIsRefining] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    if (user?.uid) {
-      setLoading(true);
-      getCareerRecommendations(user.uid)
-        .then((recs) => {
-          if (recs) {
-            setRecommendations(recs);
-          }
-        })
-        .finally(() => setLoading(false));
+    async function fetchData() {
+        if (user?.uid) {
+            setLoading(true);
+            try {
+                const [userProfile, recs] = await Promise.all([
+                    getUserProfile(user.uid),
+                    getCareerRecommendations(user.uid)
+                ]);
+                
+                if (userProfile) {
+                    setProfile(userProfile);
+                }
+
+                if (recs) {
+                    setRecommendations(recs);
+                }
+            } catch (error) {
+                console.error("Failed to fetch dashboard data", error);
+                toast({ title: "Error", description: "Could not load your dashboard.", variant: "destructive" });
+            } finally {
+                setLoading(false);
+            }
+        }
     }
-  }, [user]);
+    fetchData();
+  }, [user, setProfile, toast]);
 
   const handleRefine = async (clickedCareer: string) => {
     if (!profile || isRefining) return;
