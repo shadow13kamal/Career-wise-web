@@ -6,18 +6,20 @@ export type UserProfile = {
   favoriteSubjects: string[];
 };
 
-export type CareerRecommendation = {
-  jobTitle: string;
-  fitPercentage: number;
-  shortDescription: string;
-};
-
 export type RoadmapStep = {
   id: string;
   title: string;
   description: string;
   completed: boolean;
   link?: string;
+};
+
+export type CareerRecommendation = {
+  jobTitle: string;
+  fitPercentage: number;
+  shortDescription: string;
+  skills: string[];
+  sampleRoadmap: RoadmapStep[];
 };
 
 export type SkillsAnalysis = {

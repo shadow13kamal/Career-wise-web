@@ -6,29 +6,36 @@ import { getCareerRecommendations, getUserProfile } from '@/lib/actions';
 import type { CareerRecommendation, UserProfile } from '@/lib/types';
 import { CareerCard } from '@/components/career-card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { refineCareerRecommendations } from '@/ai/flows/refine-career-recommendations';
 import { useToast } from '@/hooks/use-toast';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
   const { user, profile, setProfile, loading: authLoading } = useAuth();
   const [recommendations, setRecommendations] = useState<CareerRecommendation[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isRefining, setIsRefining] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => {
     async function fetchData() {
       if (user?.uid) {
         setLoading(true);
         try {
-          const userProfile = await getUserProfile(user.uid);
+          let userProfile = profile;
+          if (!userProfile) {
+            userProfile = await getUserProfile(user.uid);
+            if (userProfile) {
+              setProfile(userProfile);
+            }
+          }
           if (userProfile) {
-            setProfile(userProfile);
             const recs = await getCareerRecommendations(user.uid);
             if (recs) {
               setRecommendations(recs);
             }
+          } else {
+            router.push('/profile-setup');
           }
         } catch (error) {
           console.error("Failed to fetch dashboard data", error);
@@ -42,73 +49,44 @@ export default function DashboardPage() {
         fetchData();
     } else if (!authLoading && !user) {
         setLoading(false);
+        router.push('/login');
     }
-  }, [user, authLoading, setProfile, toast]);
-
-  const handleRefine = async (clickedCareer: string) => {
-    if (!profile || isRefining) return;
-    setIsRefining(true);
-    toast({ title: 'Refining recommendations...', description: 'Our AI is finding even better matches for you.' });
-    try {
-      const result = await refineCareerRecommendations({
-        userProfile: JSON.stringify(profile),
-        previousRecommendations: JSON.stringify(recommendations),
-        clickedCareer: clickedCareer,
-      });
-      // The AI flow returns a string, so we need to parse it.
-      const newRecs = JSON.parse(result.refinedRecommendations);
-      setRecommendations(newRecs);
-    } catch (error) {
-      console.error('Failed to refine recommendations', error);
-      toast({
-        title: 'Refinement Error',
-        description: 'Could not refine recommendations at this time.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsRefining(false);
-    }
-  };
+  }, [user, profile, authLoading, setProfile, toast, router]);
 
   return (
-    <div className="container mx-auto flex-grow px-6 py-12">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-800">Your Personalized Career Dashboard</h1>
-        <p className="text-lg text-gray-500 mt-4">
-          Based on your latest assessment, here are your top career matches.
+    <div className="container mx-auto flex-grow px-4 sm:px-6 lg:px-8 py-12">
+      <div className="text-center mb-12 max-w-3xl mx-auto">
+        <h1 className="text-4xl md:text-5xl font-extrabold text-foreground">Your Personalized Career Dashboard</h1>
+        <p className="text-lg text-muted-foreground mt-4">
+          Based on your assessment, here are your top career matches. Explore, simulate, and analyze to find your path.
         </p>
+        <Button onClick={() => router.push('/profile-setup')} className="mt-6">Update Profile</Button>
       </div>
 
       {loading ? (
-        <div className="flex justify-center gap-8">
-          <Skeleton className="h-[280px] w-[320px] rounded-2xl" />
-          <Skeleton className="h-[280px] w-[320px] rounded-2xl" />
-          <Skeleton className="h-[280px] w-[320px] rounded-2xl" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <Skeleton className="h-[320px] w-full rounded-2xl" />
+          <Skeleton className="h-[320px] w-full rounded-2xl" />
+          <Skeleton className="h-[320px] w-full rounded-2xl" />
+        </div>
+      ) : recommendations.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {recommendations.map((rec, index) => (
+                <CareerCard
+                    key={index}
+                    recommendation={rec}
+                    profile={profile as UserProfile}
+                />
+            ))}
         </div>
       ) : (
-        <Carousel
-          opts={{
-            align: 'start',
-            loop: true,
-          }}
-          className="w-full"
-        >
-          <CarouselContent className="-ml-4">
-            {recommendations.map((rec, index) => (
-              <CarouselItem key={index} className="pl-4 md:basis-1/2 lg:basis-1/3">
-                 <div className="p-1">
-                    <CareerCard
-                        recommendation={rec}
-                        profile={profile as UserProfile}
-                        onRefineClick={handleRefine}
-                    />
-                 </div>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious className="hidden sm:flex" />
-          <CarouselNext className="hidden sm:flex" />
-        </Carousel>
+         <div className="text-center py-16 border-2 border-dashed rounded-2xl">
+            <h2 className="text-2xl font-semibold text-foreground">No Recommendations Yet</h2>
+            <p className="text-muted-foreground mt-2">Complete your profile to get personalized career recommendations.</p>
+            <Button onClick={() => router.push('/profile-setup')} className="mt-6">
+              Create My Profile
+            </Button>
+        </div>
       )}
     </div>
   );

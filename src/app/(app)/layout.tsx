@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex size-full min-h-screen flex-col overflow-x-hidden bg-[#f0f9ff]">
+    <div className="relative flex min-h-screen w-full flex-col bg-background">
       <Header />
       <main className="flex-grow">{children}</main>
       <Footer />
