@@ -165,7 +165,7 @@ export function ProfileForm({ onSubmit, isSubmitting, initialData, buttonText = 
             render={() => (
             <FormItem>
                 <FormLabel className="text-lg font-semibold">What are your superpowers?</FormLabel>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 pt-3">
+                <div className="grid grid-cols-2 gap-3 pt-3">
                 {allSkills.map((skill) => (
                     <FormField
                     key={skill}
