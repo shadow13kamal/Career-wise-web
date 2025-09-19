@@ -19,6 +19,7 @@ import { saveUserProfile, saveCareerRecommendations } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { generateCareerRecommendations } from '@/ai/flows/generate-career-recommendations';
 import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const subjects = ['Math', 'Science', 'History', 'Art', 'Literature', 'Computer Science'];
 const allSkills = ['Communication', 'Coding', 'Creativity', 'Problem Solving', 'Leadership'];
@@ -104,25 +105,25 @@ export function ProfileForm() {
 }
 
 const WelcomeStep = ({ nextStep }: { nextStep: () => void }) => (
-  <Card className="border-0 shadow-none bg-transparent">
-    <CardHeader className="items-center text-center p-0 mb-8">
-      <Image 
-        src="https://picsum.photos/seed/career-maze/400/300"
-        alt="Person looking thoughtful about career options"
-        width={400}
-        height={300}
-        className="rounded-lg mb-8"
-        data-ai-hint="illustration person"
-      />
-      <CardTitle className="text-4xl font-bold">Lost in the maze of career options?</CardTitle>
-      <CardDescription className="text-lg text-muted-foreground mt-2">
-        We get it. It's confusing. Let's find your path together.
-      </CardDescription>
-    </CardHeader>
-    <CardFooter className="p-0">
-      <Button onClick={nextStep} className="w-full bg-gradient-to-r from-blue-500 to-green-500 text-white" size="lg">Start Your Journey</Button>
-    </CardFooter>
-  </Card>
+    <Card className="border-0 shadow-none bg-transparent">
+      <CardHeader className="items-center text-center p-0 mb-8">
+        <Image 
+          src="https://picsum.photos/seed/career-compass/600/400"
+          alt="A stylized compass pointing towards a bright future"
+          width={600}
+          height={400}
+          className="rounded-lg mb-8"
+          data-ai-hint="illustration compass"
+        />
+        <CardTitle className="text-4xl font-bold">Find Your True North</CardTitle>
+        <CardDescription className="text-lg text-muted-foreground mt-2 max-w-sm">
+          Navigating the world of careers can be tough. Let us be your compass.
+        </CardDescription>
+      </CardHeader>
+      <CardFooter className="p-0">
+        <Button onClick={nextStep} className="w-full" size="lg">Chart My Course</Button>
+      </CardFooter>
+    </Card>
 );
 
 const SubjectsHobbiesStep = ({ form, nextStep, prevStep }: { form: any; nextStep: () => void; prevStep: () => void }) => (
@@ -131,36 +132,36 @@ const SubjectsHobbiesStep = ({ form, nextStep, prevStep }: { form: any; nextStep
       <CardTitle>Your Interests</CardTitle>
       <CardDescription>What do you enjoy learning and doing?</CardDescription>
     </CardHeader>
-    <CardContent className="space-y-6">
+    <CardContent className="space-y-8">
       <FormField
         control={form.control}
         name="favoriteSubjects"
-        render={() => (
+        render={({ field }) => (
           <FormItem>
             <FormLabel>Favorite Subjects</FormLabel>
-            <div className="grid grid-cols-2 gap-2">
-              {subjects.map((subject) => (
-                <FormField
-                  key={subject}
-                  control={form.control}
-                  name="favoriteSubjects"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value?.includes(subject)}
-                          onCheckedChange={(checked) => {
-                            return checked
-                              ? field.onChange([...field.value, subject])
-                              : field.onChange(field.value?.filter((value) => value !== subject));
-                          }}
-                        />
-                      </FormControl>
-                      <FormLabel className="font-normal">{subject}</FormLabel>
-                    </FormItem>
-                  )}
-                />
-              ))}
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              {subjects.map((subject) => {
+                const isSelected = field.value?.includes(subject);
+                return (
+                  <Button
+                    key={subject}
+                    type="button"
+                    variant={isSelected ? "default" : "secondary"}
+                    className={cn(
+                        "font-normal justify-start h-12 text-base",
+                        isSelected && "font-semibold"
+                    )}
+                    onClick={() => {
+                      const newValue = isSelected
+                        ? field.value?.filter((s) => s !== subject)
+                        : [...(field.value || []), subject];
+                      field.onChange(newValue);
+                    }}
+                  >
+                    {subject}
+                  </Button>
+                );
+              })}
             </div>
             <FormMessage />
           </FormItem>
