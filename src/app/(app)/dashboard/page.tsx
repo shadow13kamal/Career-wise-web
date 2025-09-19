@@ -58,26 +58,23 @@ export default function DashboardPage() {
 
   return (
     <div className="container mx-auto p-4 md:p-8">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold text-foreground">Your Career Dashboard</h1>
-        <Button onClick={() => handleRefine(recommendations[0]?.jobTitle || '')} disabled={isRefining || loading}>
-          <RefreshCw className={`mr-2 h-4 w-4 ${isRefining ? 'animate-spin' : ''}`} />
-          Refine
-        </Button>
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-bold text-foreground">Your Personalized Career Dashboard</h1>
+        <p className="text-lg text-muted-foreground mt-2">
+          Based on your latest assessment, here are your top career matches.
+        </p>
       </div>
 
-      <p className="text-lg text-muted-foreground mb-8">
-        Based on your profile, here are a few paths that might interest you.
-      </p>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <Skeleton className="h-64 rounded-lg" />
           <Skeleton className="h-64 rounded-lg" />
           <Skeleton className="h-64 rounded-lg" />
           <Skeleton className="h-64 rounded-lg" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {recommendations.map((rec, index) => (
             <CareerCard
               key={index}

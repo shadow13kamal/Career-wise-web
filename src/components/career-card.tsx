@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import type { CareerRecommendation, UserProfile } from '@/lib/types';
 import { explainCareerFit } from '@/ai/flows/explain-career-fit';
@@ -41,26 +40,26 @@ export function CareerCard({ recommendation, profile, onRefineClick }: CareerCar
     }
   };
   
-  const handleCardClick = () => {
-    onRefineClick(recommendation.jobTitle);
+  const handleAnalyzeFit = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    router.push('/skills');
   }
 
   return (
-    <Card className="flex flex-col justify-between transition-all hover:shadow-lg hover:-translate-y-1 cursor-pointer" onClick={handleCardClick}>
+    <Card className="flex flex-col justify-between transition-all hover:shadow-xl hover:-translate-y-1">
       <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          <span>{recommendation.jobTitle}</span>
-          <span className="text-sm font-medium text-primary">{recommendation.fitPercentage}% Fit</span>
+        <CardTitle className="flex items-start justify-between">
+          <span className="font-bold text-lg">{recommendation.jobTitle}</span>
+          <span className="text-sm font-bold text-green-600">{recommendation.fitPercentage}%</span>
         </CardTitle>
-        <Progress value={recommendation.fitPercentage} className="h-2" />
       </CardHeader>
-      <CardContent>
+      <CardContent className='flex-grow'>
         <CardDescription>{recommendation.shortDescription}</CardDescription>
       </CardContent>
-      <CardFooter className="flex justify-end gap-2">
+      <CardFooter className="flex flex-col gap-2 items-stretch">
         <Dialog onOpenChange={(open) => open && handleSimulateDay()}>
           <DialogTrigger asChild>
-            <Button variant="outline" size="sm" onClick={(e) => e.stopPropagation()}>Simulate a Day</Button>
+            <Button variant="default" className="bg-gradient-to-r from-blue-500 to-green-500 text-white" onClick={(e) => e.stopPropagation()}>Simulate this Career</Button>
           </DialogTrigger>
           <DialogContent onClick={(e) => e.stopPropagation()}>
             <DialogHeader>
@@ -79,7 +78,7 @@ export function CareerCard({ recommendation, profile, onRefineClick }: CareerCar
             </DialogHeader>
           </DialogContent>
         </Dialog>
-        <Button size="sm" onClick={(e) => { e.stopPropagation(); router.push('/skills'); }}>See Skills Needed</Button>
+        <Button variant="secondary" onClick={handleAnalyzeFit}>Analyze Fit</Button>
       </CardFooter>
     </Card>
   );
