@@ -1,5 +1,5 @@
 export type UserProfile = {
-  favoriteSubjects: string[];
+  favoriteSubject: string;
   hobbies: string;
   workStyle: 'Team' | 'Solo';
   skills: string[];

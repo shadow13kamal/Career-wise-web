@@ -25,7 +25,7 @@ const subjects = ['Math', 'Science', 'History', 'Art', 'Literature', 'Computer S
 const allSkills = ['Communication', 'Coding', 'Creativity', 'Problem Solving', 'Leadership'];
 
 const profileSchema = z.object({
-  favoriteSubjects: z.array(z.string()).min(1, 'Please select at least one subject.'),
+  favoriteSubject: z.string({ required_error: 'Please select a subject.' }),
   hobbies: z.string().min(3, 'Hobbies must be at least 3 characters long.'),
   workStyle: z.enum(['Team', 'Solo'], { required_error: 'Please select a work style.' }),
   skills: z.array(z.string()).min(1, 'Please select at least one skill.'),
@@ -43,7 +43,7 @@ export function ProfileForm() {
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      favoriteSubjects: [],
+      favoriteSubject: '',
       hobbies: '',
       workStyle: 'Team',
       skills: [],
@@ -57,8 +57,12 @@ export function ProfileForm() {
     }
     setIsSubmitting(true);
     try {
-      await saveUserProfile(user.uid, data);
-      const recommendations = await generateCareerRecommendations(data);
+      const profileData = { ...data, favoriteSubjects: [data.favoriteSubject] };
+      await saveUserProfile(user.uid, profileData);
+      const recommendations = await generateCareerRecommendations({
+          ...data,
+          favoriteSubjects: [data.favoriteSubject],
+      });
       await saveCareerRecommendations(user.uid, recommendations);
       toast({ title: 'Success', description: 'Your profile has been created!' });
       router.push('/dashboard');
@@ -135,13 +139,13 @@ const SubjectsHobbiesStep = ({ form, nextStep, prevStep }: { form: any; nextStep
     <CardContent className="space-y-8">
       <FormField
         control={form.control}
-        name="favoriteSubjects"
+        name="favoriteSubject"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Favorite Subjects</FormLabel>
+            <FormLabel>Favorite Subject</FormLabel>
             <div className="grid grid-cols-2 gap-3 pt-2">
               {subjects.map((subject) => {
-                const isSelected = field.value?.includes(subject);
+                const isSelected = field.value === subject;
                 return (
                   <Button
                     key={subject}
@@ -152,10 +156,7 @@ const SubjectsHobbiesStep = ({ form, nextStep, prevStep }: { form: any; nextStep
                         isSelected && "font-semibold"
                     )}
                     onClick={() => {
-                      const newValue = isSelected
-                        ? field.value?.filter((s) => s !== subject)
-                        : [...(field.value || []), subject];
-                      field.onChange(newValue);
+                      field.onChange(subject);
                     }}
                   >
                     {subject}

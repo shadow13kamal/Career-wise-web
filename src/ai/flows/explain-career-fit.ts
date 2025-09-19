@@ -13,15 +13,15 @@ import {z} from 'genkit';
 
 const ExplainCareerFitInputSchema = z.object({
   career: z.string().describe('The name of the career to explain the fit for.'),
-  favoriteSubjects: z.string().describe('The student\'s favorite subjects.'),
-  hobbies: z.string().describe('The student\'s hobbies.'),
-  workStyle: z.string().describe('The student\'s preferred work style (Team or Solo).'),
-  skills: z.string().describe('The student\'s skills (e.g., Communication, Coding, Creativity).'),
+  favoriteSubject: z.string().describe("The student's favorite subject."),
+  hobbies: z.string().describe("The student's hobbies."),
+  workStyle: z.string().describe("The student's preferred work style (Team or Solo)."),
+  skills: z.string().describe("The student's skills (e.g., Communication, Coding, Creativity)."),
 });
 export type ExplainCareerFitInput = z.infer<typeof ExplainCareerFitInputSchema>;
 
 const ExplainCareerFitOutputSchema = z.object({
-  explanation: z.string().describe('A short explanation of why the career fits the student\'s profile.'),
+  explanation: z.string().describe("A short explanation of why the career fits the student's profile."),
 });
 export type ExplainCareerFitOutput = z.infer<typeof ExplainCareerFitOutputSchema>;
 
@@ -36,7 +36,7 @@ const prompt = ai.definePrompt({
   prompt: `You are a career advisor. Explain why the following career fits the student's profile, using the provided information.
 
 Career: {{{career}}}
-Favorite Subjects: {{{favoriteSubjects}}}
+Favorite Subject: {{{favoriteSubject}}}
 Hobbies: {{{hobbies}}}
 Work Style: {{{workStyle}}}
 Skills: {{{skills}}}

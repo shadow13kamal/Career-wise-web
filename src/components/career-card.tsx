@@ -27,7 +27,7 @@ export function CareerCard({ recommendation, profile, onRefineClick }: CareerCar
     try {
       const result = await explainCareerFit({
         career: recommendation.jobTitle,
-        favoriteSubjects: profile.favoriteSubjects.join(', '),
+        favoriteSubject: profile.favoriteSubject,
         hobbies: profile.hobbies,
         workStyle: profile.workStyle,
         skills: profile.skills.join(', '),
