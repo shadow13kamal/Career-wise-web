@@ -1,0 +1,25 @@
+export type UserProfile = {
+  favoriteSubjects: string[];
+  hobbies: string;
+  workStyle: 'Team' | 'Solo';
+  skills: string[];
+};
+
+export type CareerRecommendation = {
+  jobTitle: string;
+  fitPercentage: number;
+  shortDescription: string;
+};
+
+export type RoadmapStep = {
+  id: string;
+  title: string;
+  description: string;
+  completed: boolean;
+  link?: string;
+};
+
+export type SkillsAnalysis = {
+  userSkills: { subject: string; value: number }[];
+  marketDemand: { subject:string; value: number }[];
+}

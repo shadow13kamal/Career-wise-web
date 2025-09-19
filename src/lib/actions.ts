@@ -1,0 +1,90 @@
+'use server';
+
+import { db } from '@/lib/firebase';
+import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
+import type { UserProfile, RoadmapStep, CareerRecommendation, SkillsAnalysis } from '@/lib/types';
+import { revalidatePath } from 'next/cache';
+
+export async function saveUserProfile(uid: string, profile: UserProfile) {
+  try {
+    const userDocRef = doc(db, 'users', uid);
+    await setDoc(userDocRef, { profile }, { merge: true });
+    revalidatePath('/');
+    revalidatePath('/dashboard');
+  } catch (error) {
+    console.error('Error saving user profile:', error);
+    throw new Error('Could not save user profile.');
+  }
+}
+
+export async function getRoadmap(uid: string): Promise<RoadmapStep[]> {
+  const userDocRef = doc(db, 'users', uid);
+  const userDoc = await getDoc(userDocRef);
+  if (userDoc.exists() && userDoc.data().roadmap) {
+    return userDoc.data().roadmap;
+  }
+  // Default roadmap if none exists
+  const defaultRoadmap: RoadmapStep[] = [
+    { id: 'course', title: 'Complete an online course', description: 'Find a free course on a topic you are interested in.', completed: false, link: 'https://www.coursera.org/' },
+    { id: 'project', title: 'Build a small project', description: 'Apply your new skills to create something.', completed: false },
+    { id: 'community', title: 'Join a community', description: 'Connect with others in your field of interest.', completed: false, link: 'https://dev.to/' },
+  ];
+  await setDoc(userDocRef, { roadmap: defaultRoadmap }, { merge: true });
+  return defaultRoadmap;
+}
+
+export async function updateRoadmapStep(uid: string, stepId: string, completed: boolean) {
+  try {
+    const userDocRef = doc(db, 'users', uid);
+    const userDoc = await getDoc(userDocRef);
+    if (userDoc.exists() && userDoc.data().roadmap) {
+      const roadmap = userDoc.data().roadmap as RoadmapStep[];
+      const updatedRoadmap = roadmap.map(step =>
+        step.id === stepId ? { ...step, completed } : step
+      );
+      await updateDoc(userDocRef, { roadmap: updatedRoadmap });
+      revalidatePath('/roadmap');
+    }
+  } catch (error) {
+    console.error('Error updating roadmap:', error);
+    throw new Error('Could not update roadmap step.');
+  }
+}
+
+export async function saveCareerRecommendations(uid: string, recommendations: CareerRecommendation[]) {
+    try {
+        const userDocRef = doc(db, 'users', uid);
+        await setDoc(userDocRef, { recommendations }, { merge: true });
+    } catch (error) {
+        console.error('Error saving recommendations:', error);
+        throw new Error('Could not save recommendations.');
+    }
+}
+
+export async function getCareerRecommendations(uid: string): Promise<CareerRecommendation[] | null> {
+    const userDocRef = doc(db, 'users', uid);
+    const userDoc = await getDoc(userDocRef);
+    if (userDoc.exists() && userDoc.data().recommendations) {
+        return userDoc.data().recommendations;
+    }
+    return null;
+}
+
+export async function saveSkillsAnalysis(uid: string, analysis: SkillsAnalysis) {
+    try {
+        const userDocRef = doc(db, 'users', uid);
+        await setDoc(userDocRef, { analysis }, { merge: true });
+    } catch (error) {
+        console.error('Error saving skills analysis:', error);
+        throw new Error('Could not save skills analysis.');
+    }
+}
+
+export async function getSkillsAnalysis(uid: string): Promise<SkillsAnalysis | null> {
+    const userDocRef = doc(db, 'users', uid);
+    const userDoc = await getDoc(userDocRef);
+    if (userDoc.exists() && userDoc.data().analysis) {
+        return userDoc.data().analysis;
+    }
+    return null;
+}
