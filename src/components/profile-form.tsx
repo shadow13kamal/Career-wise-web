@@ -64,8 +64,10 @@ export function ProfileForm() {
       await saveUserProfile(user.uid, profileData);
       
       const recommendations = await generateCareerRecommendations({
-          ...data,
           favoriteSubjects: [data.favoriteSubject],
+          hobbies: data.hobbies,
+          workStyle: data.workStyle,
+          skills: data.skills,
       });
       await saveCareerRecommendations(user.uid, recommendations);
 
