@@ -25,7 +25,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setProfile(null);
         }
       } else {
-        await signInAnonymously(auth);
+        try {
+          await signInAnonymously(auth);
+        } catch (error: any) {
+          if (error.code === 'auth/configuration-not-found') {
+            console.error(
+              'Firebase Anonymous Authentication is not enabled. Please enable it in your Firebase project settings.'
+            );
+          }
+        }
       }
       setLoading(false);
     });
