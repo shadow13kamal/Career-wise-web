@@ -18,8 +18,12 @@ const db = getFirestore(app);
 if (process.env.NODE_ENV === 'development') {
   // To test locally, you will need to setup the firebase emulator.
   // https://firebase.google.com/docs/emulator-suite/install_and_configure
-  // connectAuthEmulator(auth, 'http://localhost:9099');
-  // connectFirestoreEmulator(db, 'localhost', 8080);
+  try {
+    connectAuthEmulator(auth, 'http://localhost:9099');
+    connectFirestoreEmulator(db, 'localhost', 8080);
+  } catch (e) {
+    console.error('Error connecting to Firebase emulators. Make sure they are running.');
+  }
 }
 
 export { app, auth, db };
