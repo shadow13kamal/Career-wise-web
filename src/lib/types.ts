@@ -1,3 +1,4 @@
+
 export type UserProfile = {
   favoriteSubject: string;
   hobbies: string;
@@ -13,6 +14,14 @@ export type RoadmapStep = {
   completed: boolean;
   link?: string;
   estimatedTime?: string;
+  difficulty?: 'Easy' | 'Medium' | 'Hard';
+  skillTags?: string[];
+};
+
+export type RoadmapMilestone = {
+  id: string;
+  title: string;
+  steps: RoadmapStep[];
 };
 
 export type CareerRecommendation = {
@@ -44,7 +53,7 @@ export type Career = {
   shortDescription: string;
   canonicalSkills: string[];
   demandIndicator: 'high' | 'medium' | 'low';
-  sampleRoadmap: RoadmapStep[];
+  sampleRoadmap: RoadmapMilestone[];
   simulation: {
     slides: SimulationSlide[];
     scoringRules: Record<string, string>;

@@ -1,4 +1,35 @@
-import type { Career } from './types';
+
+import type { Career, RoadmapMilestone } from './types';
+
+const softwareEngineerRoadmap: RoadmapMilestone[] = [
+  {
+    id: 'phase1',
+    title: 'Phase 1: Foundations',
+    steps: [
+      { id: 'swe-1', title: 'Master a Programming Language', description: 'Deeply learn Python or JavaScript, focusing on syntax, control flow, and core libraries.', estimatedTime: '4 weeks', difficulty: 'Medium', skillTags: ['Coding', 'Python/JS'], completed: false },
+      { id: 'swe-2', title: 'Learn Data Structures & Algorithms', description: 'Study arrays, linked lists, trees, and sorting algorithms. Practice on platforms like LeetCode.', estimatedTime: '6 weeks', difficulty: 'Hard', skillTags: ['Problem Solving', 'Algorithms'], completed: false },
+      { id: 'swe-3', title: 'Understand Version Control with Git', description: 'Learn how to use Git for source code management. Practice branching, merging, and pull requests.', estimatedTime: '1 week', difficulty: 'Easy', skillTags: ['Git', 'Collaboration'], completed: false },
+    ],
+  },
+  {
+    id: 'phase2',
+    title: 'Phase 2: Building & Deploying',
+    steps: [
+      { id: 'swe-4', title: 'Build a Full-Stack Project', description: 'Create a web app with a front-end (React) and a back-end (Node.js/Express) that solves a real-world problem.', estimatedTime: '8 weeks', difficulty: 'Hard', skillTags: ['React', 'Node.js', 'Full-Stack'], completed: false },
+      { id: 'swe-5', title: 'Learn About Databases', description: 'Understand the difference between SQL and NoSQL databases. Implement one in your project.', estimatedTime: '3 weeks', difficulty: 'Medium', skillTags: ['SQL', 'NoSQL', 'Databases'], completed: false },
+      { id: 'swe-6', title: 'Deploy Your Application', description: 'Learn to deploy your application to a cloud provider like Vercel, Netlify, or AWS.', estimatedTime: '1 week', difficulty: 'Medium', skillTags: ['Deployment', 'CI/CD'], completed: false },
+    ],
+  },
+  {
+    id: 'phase3',
+    title: 'Phase 3: Advanced Skills',
+    steps: [
+        { id: 'swe-7', title: 'Explore Software Architecture', description: 'Learn about design patterns, microservices, and system design principles.', estimatedTime: '4 weeks', difficulty: 'Hard', skillTags: ['System Design', 'Architecture'], completed: false },
+        { id: 'swe-8', title: 'Contribute to Open Source', description: 'Find a project you are passionate about and contribute. It is great for experience and your resume.', estimatedTime: 'Ongoing', difficulty: 'Medium', skillTags: ['Collaboration', 'Open Source'], completed: false },
+    ]
+  }
+];
+
 
 const mockCareers: Career[] = [
   {
@@ -7,11 +38,7 @@ const mockCareers: Career[] = [
     shortDescription: 'Designs, develops, and maintains software applications.',
     canonicalSkills: ['Coding', 'Problem Solving', 'Communication'],
     demandIndicator: 'high',
-    sampleRoadmap: [
-      { id: 'swe-1', title: 'Master a Programming Language', description: 'Deeply learn Python or JavaScript.', estimatedTime: '3 months', completed: false },
-      { id: 'swe-2', title: 'Learn Data Structures & Algorithms', description: 'Practice on platforms like LeetCode.', estimatedTime: '2 months', completed: false },
-      { id: 'swe-3', title: 'Build a Full-Stack Project', description: 'Create a web app with a front-end and back-end.', estimatedTime: '4 months', completed: false },
-    ],
+    sampleRoadmap: softwareEngineerRoadmap,
     simulation: {
       slides: [
         {
@@ -47,9 +74,11 @@ const mockCareers: Career[] = [
     canonicalSkills: ['Problem Solving', 'Communication', 'Coding'],
     demandIndicator: 'high',
     sampleRoadmap: [
-      { id: 'da-1', title: 'Learn SQL and Excel', description: 'Master the fundamentals of data querying and spreadsheet analysis.', estimatedTime: '2 months', completed: false },
-      { id: 'da-2', title: 'Learn a Visualization Tool', description: 'Become proficient in Tableau or Power BI.', estimatedTime: '2 months', completed: false },
-      { id: 'da-3', title: 'Complete a Data Analysis Project', description: 'Analyze a real-world dataset and present your findings.', estimatedTime: '3 months', completed: false },
+        { id: 'phase1', title: 'Beginner', steps: [
+            { id: 'da-1', title: 'Learn SQL and Excel', description: 'Master the fundamentals of data querying and spreadsheet analysis.', estimatedTime: '2 months', completed: false },
+            { id: 'da-2', title: 'Learn a Visualization Tool', description: 'Become proficient in Tableau or Power BI.', estimatedTime: '2 months', completed: false },
+            { id: 'da-3', title: 'Complete a Data Analysis Project', description: 'Analyze a real-world dataset and present your findings.', estimatedTime: '3 months', completed: false },
+        ]}
     ],
     simulation: {
       slides: [
