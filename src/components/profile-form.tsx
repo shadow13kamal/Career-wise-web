@@ -50,6 +50,7 @@ export function ProfileForm() {
       workStyle: 'Team',
       skills: [],
     },
+    mode: 'onChange'
   });
 
   const onSubmit = async (data: ProfileFormValues) => {
@@ -81,7 +82,24 @@ export function ProfileForm() {
     }
   };
 
-  const nextStep = () => setStep((s) => s + 1);
+  const triggerValidation = async (fields: (keyof ProfileFormValues)[]) => {
+    let isValid = true;
+    for (const field of fields) {
+      const result = await form.trigger(field);
+      if (!result) {
+        isValid = false;
+      }
+    }
+    return isValid;
+  };
+
+  const nextStep = async () => {
+    const isValid = await triggerValidation(['favoriteSubject', 'hobbies']);
+    if (isValid) {
+      setStep((s) => s + 1);
+    }
+  };
+  
   const prevStep = () => setStep((s) => s - 1);
 
   const steps = [
