@@ -48,19 +48,13 @@ export function CareerCard({ recommendation }: CareerCardProps) {
   const handleAnalyzeFit = () => {
     router.push('/skills');
   }
-  const careerId = recommendation.jobTitle.toLowerCase().replace(/\s+/g, '-');
+  const careerId = recommendation.jobTitle.toLowerCase().replace(/[\/\s]+/g, '-');
 
 
-  const handleSimulateCareer = () => {
+  const handleViewRoadmap = () => {
     router.push(`/roadmap/${careerId}`);
   };
   
-  const handleSaveRoadmap = () => {
-      // In a real app, this would call an action to save the roadmap to user's profile
-      console.log(`Roadmap for ${careerId} saved.`);
-      router.push(`/roadmap/${careerId}`);
-  };
-
   return (
     <div className="w-full bg-card rounded-2xl shadow-md hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-1 flex flex-col">
         <div className="p-6 flex-grow">
@@ -68,9 +62,9 @@ export function CareerCard({ recommendation }: CareerCardProps) {
                 <h2 className="text-2xl font-bold text-foreground w-4/5">{recommendation.jobTitle}</h2>
                 <FitBadge percentage={recommendation.fitPercentage} />
             </div>
-            <p className="text-muted-foreground mb-6 text-sm min-h-10">{recommendation.shortDescription}</p>
+            <p className="text-muted-foreground mb-6 text-sm">{recommendation.shortDescription}</p>
 
-            <div className="flex items-center gap-2 text-muted-foreground text-sm mb-6">
+            <div className="flex items-center gap-2 text-muted-foreground text-sm mb-6 flex-wrap">
                 <span className="flex items-center gap-1"><BarChart className="h-4 w-4 text-primary"/> Demand</span>
                 <span className="flex items-center gap-1"><Clock className="h-4 w-4 text-primary"/> 2-3 Yrs</span>
                 <span className="flex items-center gap-1"><DollarSign className="h-4 w-4 text-primary"/> High</span>
@@ -79,7 +73,7 @@ export function CareerCard({ recommendation }: CareerCardProps) {
             <div className="flex flex-col gap-3">
                 <Button 
                     className="w-full bg-primary text-primary-foreground font-semibold py-3 h-auto text-base rounded-lg hover:bg-primary/90 transition-all"
-                    onClick={handleSimulateCareer}
+                    onClick={handleViewRoadmap}
                 >
                     View Full Roadmap
                 </Button>

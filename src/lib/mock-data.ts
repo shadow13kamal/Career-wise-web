@@ -132,7 +132,7 @@ const mockCareers: Career[] = [
     },
   },
   {
-    id: 'ui/ux-designer',
+    id: 'ui-ux-designer',
     title: 'UI/UX Designer',
     shortDescription: 'Creates user-friendly interfaces and engaging experiences.',
     canonicalSkills: ['Creativity', 'Problem Solving', 'Communication'],

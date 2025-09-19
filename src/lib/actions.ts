@@ -85,6 +85,17 @@ export async function saveCareerRecommendations(uid: string, recommendations: Ca
     try {
         const userDocRef = doc(db, 'users', uid);
         await setDoc(userDocRef, { recommendations }, { merge: true });
+
+        // Pre-fetch and save roadmaps for these recommendations
+        for (const rec of recommendations) {
+            const careerId = rec.jobTitle.toLowerCase().replace(/\s+/g, '-');
+            const careerData = await getCareer(careerId);
+            if (careerData) {
+                const careerDocRef = doc(db, 'careers', careerId);
+                await setDoc(careerDocRef, careerData, { merge: true });
+            }
+        }
+
     } catch (error) {
         console.error('Error saving recommendations:', error);
         throw new Error('Could not save recommendations.');
@@ -120,6 +131,12 @@ export async function getSkillsAnalysis(uid: string): Promise<SkillsAnalysis | n
 }
 
 export async function getCareer(careerId: string): Promise<Career | null> {
+  const careerDocRef = doc(db, 'careers', careerId);
+  const careerDoc = await getDoc(careerDocRef);
+  if (careerDoc.exists()) {
+    return careerDoc.data() as Career;
+  }
+  
   const career = await getMockCareerById(careerId);
   
   if (career && (!career.sampleRoadmap || career.sampleRoadmap.length === 0)) {
@@ -132,6 +149,10 @@ export async function getCareer(careerId: string): Promise<Career | null> {
     career.sampleRoadmap = [milestone];
   }
   
+  if (career) {
+      await setDoc(careerDocRef, career, { merge: true });
+  }
+
   return career;
 }
 
@@ -198,8 +219,32 @@ export async function updateRoadmapForCareer(uid: string, careerId: string, step
         }, { merge: true });
         
         revalidatePath(`/roadmap/${careerId}`);
+        revalidatePath('/assessments');
     } catch (error) {
         console.error("Error updating roadmap step:", error);
         throw new Error("Could not update roadmap step.");
+    }
+}
+
+export async function getAllUserRoadmaps(uid: string): Promise<{ careerId: string; roadmap: UserRoadmap; careerTitle: string; }[]> {
+    try {
+        const roadmapsColRef = collection(db, 'users', uid, 'roadmaps');
+        const querySnapshot = await getDocs(roadmapsColRef);
+        const roadmaps = [];
+        for (const docSnap of querySnapshot.docs) {
+            const careerId = docSnap.id;
+            const career = await getCareer(careerId);
+            if (career) {
+                 roadmaps.push({
+                    careerId: careerId,
+                    roadmap: docSnap.data() as UserRoadmap,
+                    careerTitle: career.title
+                });
+            }
+        }
+        return roadmaps;
+    } catch (error) {
+        console.error("Error fetching all user roadmaps:", error);
+        return [];
     }
 }
