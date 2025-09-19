@@ -4,6 +4,7 @@ import { db } from '@/lib/firebase';
 import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
 import type { UserProfile, RoadmapStep, CareerRecommendation, SkillsAnalysis } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
+import { generateLearningRoadmap } from '@/ai/flows/generate-learning-roadmap';
 
 export async function saveUserProfile(uid: string, profile: UserProfile) {
   try {
@@ -39,7 +40,18 @@ export async function getRoadmap(uid: string): Promise<RoadmapStep[]> {
   if (userDoc.exists() && userDoc.data().roadmap) {
     return userDoc.data().roadmap;
   }
-  // Default roadmap if none exists
+  
+  // If no roadmap, generate one.
+  const profile = await getUserProfile(uid);
+  if (profile) {
+    const newRoadmap = await generateLearningRoadmap({ favoriteSubject: profile.favoriteSubject });
+    if (newRoadmap) {
+        await setDoc(userDocRef, { roadmap: newRoadmap }, { merge: true });
+        return newRoadmap;
+    }
+  }
+
+  // Fallback to a generic roadmap if generation fails or no profile
   const defaultRoadmap: RoadmapStep[] = [
     { id: 'course', title: 'Complete an online course', description: 'Find a free course on a topic you are interested in.', completed: false, link: 'https://www.coursera.org/' },
     { id: 'project', title: 'Build a small project', description: 'Apply your new skills to create something.', completed: false },
