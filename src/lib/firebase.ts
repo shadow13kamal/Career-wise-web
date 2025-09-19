@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth, connectAuthEmulator } from 'firebase/auth';
-import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -15,15 +15,15 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-if (process.env.NODE_ENV === 'development') {
-  // To test locally, you will need to setup the firebase emulator.
-  // https://firebase.google.com/docs/emulator-suite/install_and_configure
-  try {
-    connectAuthEmulator(auth, 'http://localhost:9099');
-    connectFirestoreEmulator(db, 'localhost', 8080);
-  } catch (e) {
-    console.error('Error connecting to Firebase emulators. Make sure they are running.');
-  }
-}
+// NOTE: The emulator connection has been removed.
+// To test locally with Firebase emulators, you would typically connect here:
+// if (process.env.NODE_ENV === 'development') {
+//   try {
+//     connectAuthEmulator(auth, 'http://localhost:9099');
+//     connectFirestoreEmulator(db, 'localhost', 8080);
+//   } catch (e) {
+//     console.error('Could not connect to emulators', e);
+//   }
+// }
 
 export { app, auth, db };
