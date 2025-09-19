@@ -69,7 +69,7 @@ export function SimulateModal({ isOpen, onClose, careerId, careerTitle }: Simula
 
   const handleBack = () => {
     if (currentSlide > 0) {
-      setCurrentSlide(prev => prev - 1);
+      setCurrentSlide(prev => prev + 1);
     }
   };
 
@@ -128,22 +128,25 @@ export function SimulateModal({ isOpen, onClose, careerId, careerTitle }: Simula
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl p-0">
+         <DialogHeader className="p-6 pb-2">
+            <DialogTitle>Simulate: {careerTitle}</DialogTitle>
+            <DialogDescription>
+                Step into the shoes of a {careerTitle} and see how you handle real-world scenarios.
+            </DialogDescription>
+        </DialogHeader>
+
         {isLoading ? (
           <div className="flex h-96 items-center justify-center">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
           </div>
         ) : (
           <>
-            <DialogHeader className="p-6 pb-2">
-              <DialogTitle className="text-2xl">Simulate: {careerTitle}</DialogTitle>
-              <DialogDescription>
-                Step into the shoes of a {careerTitle} and see how you handle real-world scenarios.
-              </DialogDescription>
+            <div className="px-6 pb-2">
               <div className="flex items-center gap-4 pt-2">
                  <Progress value={progress} />
                  <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">{currentSlide + 1} / {slides.length}</span>
               </div>
-            </DialogHeader>
+            </div>
             <div className="p-6 min-h-[250px] flex flex-col justify-center">
               <p className="text-base text-foreground leading-relaxed">{slides[currentSlide]?.text}</p>
               <div className="mt-6 space-y-3">
