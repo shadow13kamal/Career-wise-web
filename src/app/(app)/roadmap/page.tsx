@@ -13,20 +13,35 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 export default function RoadmapPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [roadmap, setRoadmap] = useState<RoadmapStep[]>([]);
   const [loading, setLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
 
   useEffect(() => {
-    if (user?.uid) {
-      setLoading(true);
-      getRoadmap(user.uid)
-        .then(setRoadmap)
-        .finally(() => setLoading(false));
+    async function fetchRoadmap() {
+      if (user?.uid) {
+        setLoading(true);
+        try {
+          const data = await getRoadmap(user.uid);
+          setRoadmap(data);
+        } catch (error) {
+            toast({ title: "Error", description: "Failed to load roadmap.", variant: "destructive" });
+        } finally {
+          setLoading(false);
+        }
+      }
     }
-  }, [user]);
+
+    if (!authLoading) {
+      if (user) {
+        fetchRoadmap();
+      } else {
+        setLoading(false);
+      }
+    }
+  }, [user, authLoading, toast]);
 
   const handleStepToggle = (stepId: string, completed: boolean) => {
     if (!user) return;
