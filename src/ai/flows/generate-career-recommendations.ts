@@ -40,10 +40,10 @@ const careerRecommendationsPrompt = ai.definePrompt({
   prompt: `You are a career counselor. Based on the user profile below, generate 3-4 diverse career recommendations. For each recommendation, provide a job title, a fit percentage (between 70 and 95), and a brief, one-sentence description explaining why it's a good fit.
 
 User Profile:
-- Favorite Subjects: {{{jsonStringify favoriteSubjects}}}
+- Favorite Subjects: {{favoriteSubjects}}
 - Hobbies: {{{hobbies}}}
 - Work Style: {{{workStyle}}}
-- Skills: {{{jsonStringify skills}}}
+- Skills: {{skills}}
 `,
 });
 
