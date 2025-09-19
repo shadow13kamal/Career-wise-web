@@ -37,13 +37,14 @@ const careerRecommendationsPrompt = ai.definePrompt({
   name: 'careerRecommendationsPrompt',
   input: {schema: CareerRecommendationsInputSchema},
   output: {schema: CareerRecommendationsOutputSchema},
-  prompt: `You are a career counselor. Generate 3-4 career recommendations based on this user profile:
-  - Favorite Subjects: {{favoriteSubjects}}
-  - Hobbies: {{hobbies}}
-  - Work Style: {{workStyle}}
-  - Skills: {{skills}}
-  
-  Provide a job title, a fit percentage, and a short description for each recommendation.`,
+  prompt: `You are a career counselor. Based on the user profile below, generate 3-4 diverse career recommendations. For each recommendation, provide a job title, a fit percentage (between 70 and 95), and a brief, one-sentence description explaining why it's a good fit.
+
+User Profile:
+- Favorite Subjects: {{{jsonStringify favoriteSubjects}}}
+- Hobbies: {{{hobbies}}}
+- Work Style: {{{workStyle}}}
+- Skills: {{{jsonStringify skills}}}
+`,
 });
 
 const generateCareerRecommendationsFlow = ai.defineFlow(
