@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, ReactNode } from 'react';
-import { onAuthStateChanged, signInAnonymously, User } from 'firebase/auth';
+import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { AuthContext } from '@/context/auth-context';
@@ -17,12 +17,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(true);
       if (user) {
         setUser(user);
-        const userDocRef = doc(db, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-          setProfile(userDoc.data().profile as UserProfile);
-        } else {
-          setProfile(null);
+        try {
+            const userDocRef = doc(db, 'users', user.uid);
+            const userDoc = await getDoc(userDocRef);
+            if (userDoc.exists()) {
+              setProfile(userDoc.data().profile as UserProfile);
+            } else {
+              setProfile(null);
+            }
+        } catch (error) {
+            console.error("Firestore offline. Could not fetch profile.", error);
+            // We can proceed without a profile for now.
+            // The app will try to fetch it again on other pages.
+            setProfile(null);
         }
       } else {
         setUser(null);
