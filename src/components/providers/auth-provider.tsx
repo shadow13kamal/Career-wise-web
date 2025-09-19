@@ -27,9 +27,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           const userCredential = await signInAnonymously(auth);
           setUser(userCredential.user);
-        } catch (error) {
-          console.error("Anonymous sign-in failed", error);
-          setUser(null);
+        } catch (error: any) {
+            // This error (auth/admin-restricted-operation) happens when anon sign-in is not enabled in Firebase console.
+            // We'll log it and continue without a user, allowing public pages to render.
+            if (error.code !== 'auth/admin-restricted-operation') {
+                 console.error("Anonymous sign-in failed", error);
+            }
+            setUser(null);
         }
       } else {
         setUser(null);
