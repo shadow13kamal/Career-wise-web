@@ -141,14 +141,16 @@ export function CareerCard({ recommendation, profile }: CareerCardProps) {
                         <DialogTitle className="flex items-center gap-2 text-2xl">
                             <Sparkles className="text-accent h-6 w-6"/> A Day as a {recommendation.jobTitle}
                         </DialogTitle>
-                        <DialogDescription className="pt-4 text-base text-muted-foreground min-h-[100px]">
-                            {isLoadingExplanation ? (
-                            <div className="flex items-center justify-center h-24">
-                                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                            </div>
-                            ) : (
-                            explanation
-                            )}
+                        <DialogDescription asChild>
+                          <div className="pt-4 text-base text-muted-foreground min-h-[100px]">
+                              {isLoadingExplanation ? (
+                              <div className="flex items-center justify-center h-24">
+                                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                              </div>
+                              ) : (
+                              explanation
+                              )}
+                          </div>
                         </DialogDescription>
                         </DialogHeader>
                     </DialogContent>
