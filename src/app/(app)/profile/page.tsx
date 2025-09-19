@@ -7,11 +7,13 @@ import { Loader2, User, History } from 'lucide-react';
 import { ProfileForm } from '@/components/profile-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getSimulationHistory } from '@/lib/actions';
-import type { SimulationResult } from '@/lib/types';
+import { getSimulationHistory, saveCareerRecommendations, saveUserProfile } from '@/lib/actions';
+import type { SimulationResult, UserProfile, ProfileFormValues } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
+import { useToast } from '@/hooks/use-toast';
+import { generateCareerRecommendations } from '@/ai/flows/generate-career-recommendations';
 
 function SimulationHistory() {
     const { user } = useAuth();
@@ -60,14 +62,41 @@ function SimulationHistory() {
 
 
 export default function ProfilePage() {
-    const { user, profile, loading } = useAuth();
+    const { user, profile, loading, setProfile } = useAuth();
     const router = useRouter();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const { toast } = useToast();
 
     useEffect(() => {
         if (!loading && !user) {
             router.replace('/login');
         }
     }, [loading, user, router]);
+    
+    const handleProfileUpdate = async (data: ProfileFormValues) => {
+        if (!user) return;
+        setIsSubmitting(true);
+        try {
+            const profileData: UserProfile = { ...profile, ...data, favoriteSubjects: [data.favoriteSubject] };
+            await saveUserProfile(user.uid, profileData);
+            setProfile(profileData);
+
+            const recommendations = await generateCareerRecommendations({
+                favoriteSubjects: [data.favoriteSubject],
+                hobbies: data.hobbies,
+                workStyle: data.workStyle,
+                skills: data.skills,
+            });
+            await saveCareerRecommendations(user.uid, recommendations);
+
+            toast({ title: 'Success!', description: 'Your profile and recommendations have been updated.' });
+        } catch (error) {
+            toast({ title: 'Error', description: 'Could not update your profile.', variant: 'destructive' });
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
 
     if (loading || !user) {
         return (
@@ -91,11 +120,16 @@ export default function ProfilePage() {
                 <TabsContent value="profile">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Your Profile</CardTitle>
+                            <CardTitle>Your Compass</CardTitle>
                             <CardDescription>This information helps us find the best career matches for you.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                           <ProfileForm />
+                           <ProfileForm 
+                                onSubmit={handleProfileUpdate}
+                                isSubmitting={isSubmitting}
+                                initialData={profile || undefined}
+                                buttonText="Update My Compass"
+                           />
                         </CardContent>
                     </Card>
                 </TabsContent>

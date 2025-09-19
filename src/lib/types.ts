@@ -8,6 +8,14 @@ export type UserProfile = {
   favoriteSubjects?: string[];
 };
 
+export type ProfileFormValues = {
+    fullName?: string;
+    favoriteSubject: string;
+    hobbies: string;
+    workStyle: 'Team' | 'Solo';
+    skills: string[];
+};
+
 export type RoadmapStep = {
   id: string;
   title: string;
