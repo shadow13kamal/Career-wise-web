@@ -4,14 +4,13 @@ import * as React from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { CareerRecommendation, RoadmapStep, UserProfile } from '@/lib/types';
-import { Loader2, CheckCircle, ArrowRight, TrendingUp } from 'lucide-react';
+import { CheckCircle, ArrowRight, TrendingUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Badge } from './ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/auth-context';
 import { Checkbox } from './ui/checkbox';
-import { SimulateModal } from './simulate-modal';
 
 type CareerCardProps = {
   recommendation: CareerRecommendation;
@@ -84,15 +83,17 @@ const RoadmapChecklist = ({ roadmap, careerTitle }: { roadmap: RoadmapStep[], ca
 
 
 export function CareerCard({ recommendation, profile }: CareerCardProps) {
-  const [isSimulateModalOpen, setIsSimulateModalOpen] = useState(false);
   const router = useRouter();
 
   const handleAnalyzeFit = () => {
     router.push('/skills');
   }
 
-  // A simple way to get a careerId from the title
   const careerId = recommendation.jobTitle.toLowerCase().replace(/\s+/g, '-');
+
+  const handleSimulateCareer = () => {
+    router.push(`/roadmap/${careerId}`);
+  };
 
   return (
     <>
@@ -107,7 +108,7 @@ export function CareerCard({ recommendation, profile }: CareerCardProps) {
                 <div className="flex flex-col gap-3">
                     <Button 
                         className="w-full bg-primary text-primary-foreground font-semibold py-3 h-auto text-base rounded-lg hover:bg-primary/90 transition-all"
-                        onClick={() => setIsSimulateModalOpen(true)}
+                        onClick={handleSimulateCareer}
                     >
                         Simulate this Career
                     </Button>
@@ -141,12 +142,6 @@ export function CareerCard({ recommendation, profile }: CareerCardProps) {
                 </AccordionItem>
             </Accordion>
         </div>
-        <SimulateModal
-            isOpen={isSimulateModalOpen}
-            onClose={() => setIsSimulateModalOpen(false)}
-            careerId={careerId}
-            careerTitle={recommendation.jobTitle}
-        />
     </>
   );
 }
