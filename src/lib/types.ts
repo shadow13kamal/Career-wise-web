@@ -3,6 +3,7 @@ export type UserProfile = {
   hobbies: string;
   workStyle: 'Team' | 'Solo';
   skills: string[];
+  favoriteSubjects: string[];
 };
 
 export type CareerRecommendation = {

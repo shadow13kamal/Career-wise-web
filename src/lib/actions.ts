@@ -17,6 +17,22 @@ export async function saveUserProfile(uid: string, profile: UserProfile) {
   }
 }
 
+export async function getUserProfile(uid: string): Promise<UserProfile | null> {
+    try {
+        const userDocRef = doc(db, 'users', uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+            return userDoc.data().profile as UserProfile;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error getting user profile:", error);
+        // Return null instead of throwing, so the app can handle cases where profile doesn't exist.
+        return null;
+    }
+}
+
+
 export async function getRoadmap(uid: string): Promise<RoadmapStep[]> {
   const userDocRef = doc(db, 'users', uid);
   const userDoc = await getDoc(userDocRef);

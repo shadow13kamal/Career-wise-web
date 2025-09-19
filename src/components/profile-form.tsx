@@ -6,7 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,6 +19,8 @@ import { useToast } from '@/hooks/use-toast';
 import { generateCareerRecommendations } from '@/ai/flows/generate-career-recommendations';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { UserProfile } from '@/lib/types';
+
 
 const subjects = ['Math', 'Science', 'History', 'Art', 'Literature', 'Computer Science'];
 const allSkills = ['Communication', 'Coding', 'Creativity', 'Problem Solving', 'Leadership'];
@@ -33,11 +34,9 @@ const profileSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
-// This component is now used for two things:
-// 1. The initial landing page (WelcomeStep) for logged-out users.
-// 2. The multi-step profile creation form for logged-in users without a profile.
-export function ProfileForm({ isSetupFlow = false }: { isSetupFlow?: boolean }) {
-  const [step, setStep] = useState(isSetupFlow ? 1 : 0); // Start at step 1 if it's the setup flow
+
+export function ProfileForm() {
+  const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { user } = useAuth();
   const router = useRouter();
@@ -61,17 +60,20 @@ export function ProfileForm({ isSetupFlow = false }: { isSetupFlow?: boolean }) 
     }
     setIsSubmitting(true);
     try {
-      const profileData = { ...data, favoriteSubjects: [data.favoriteSubject] };
+      const profileData: UserProfile = { ...data, favoriteSubjects: [data.favoriteSubject] };
       await saveUserProfile(user.uid, profileData);
+      
       const recommendations = await generateCareerRecommendations({
           ...data,
           favoriteSubjects: [data.favoriteSubject],
       });
       await saveCareerRecommendations(user.uid, recommendations);
+
       toast({ title: 'Success', description: 'Your profile has been created!' });
       router.push('/dashboard');
-      router.refresh();
+      router.refresh(); 
     } catch (error) {
+      console.error(error);
       toast({ title: 'Error', description: 'Failed to save profile or generate recommendations.', variant: 'destructive' });
       setIsSubmitting(false);
     }
@@ -81,8 +83,8 @@ export function ProfileForm({ isSetupFlow = false }: { isSetupFlow?: boolean }) 
   const prevStep = () => setStep((s) => s - 1);
 
   const steps = [
-    <WelcomeStep key="welcome" />,
-    <SubjectsHobbiesStep key="subjects" form={form} nextStep={nextStep} prevStep={prevStep} />,
+    null, // No step 0
+    <SubjectsHobbiesStep key="subjects" form={form} nextStep={nextStep} />,
     <WorkStyleSkillsStep key="workstyle" form={form} prevStep={prevStep} />,
   ];
 
@@ -112,33 +114,8 @@ export function ProfileForm({ isSetupFlow = false }: { isSetupFlow?: boolean }) 
   );
 }
 
-const WelcomeStep = () => {
-    const router = useRouter();
-    return (
-        <Card className="border-0 shadow-none bg-transparent">
-        <CardHeader className="items-center text-center p-0 mb-8">
-            <Image 
-            src="https://picsum.photos/seed/career-compass/600/400"
-            alt="A stylized compass pointing towards a bright future"
-            width={600}
-            height={400}
-            className="rounded-lg mb-8"
-            data-ai-hint="illustration compass"
-            />
-            <CardTitle className="text-4xl font-bold">Find Your True North</CardTitle>
-            <CardDescription className="text-lg text-muted-foreground mt-2 max-w-sm">
-            Navigating the world of careers can be tough. Let us be your compass.
-            </CardDescription>
-        </CardHeader>
-        <CardFooter className="p-0">
-            <Button onClick={() => router.push('/login')} className="w-full" size="lg">Chart My Course</Button>
-        </CardFooter>
-        </Card>
-    );
-};
 
-
-const SubjectsHobbiesStep = ({ form, nextStep, prevStep }: { form: any; nextStep: () => void; prevStep: () => void }) => (
+const SubjectsHobbiesStep = ({ form, nextStep }: { form: any; nextStep: () => void; }) => (
   <Card>
     <CardHeader>
       <CardTitle>Your Interests</CardTitle>
@@ -190,8 +167,7 @@ const SubjectsHobbiesStep = ({ form, nextStep, prevStep }: { form: any; nextStep
         )}
       />
     </CardContent>
-    <CardFooter className="flex justify-between">
-      <Button type="button" variant="outline" onClick={prevStep}>Back</Button>
+    <CardFooter className="flex justify-end">
       <Button type="button" onClick={nextStep}>Next</Button>
     </CardFooter>
   </Card>
@@ -250,7 +226,7 @@ const WorkStyleSkillsStep = ({ form, prevStep }: { form: any; prevStep: () => vo
                           checked={field.value?.includes(skill)}
                           onCheckedChange={(checked) => {
                             return checked
-                              ? field.onChange([...field.value, skill])
+                              ? field.onChange([...(field.value || []), skill])
                               : field.onChange(field.value?.filter((value) => value !== skill));
                           }}
                         />

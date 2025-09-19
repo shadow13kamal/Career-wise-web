@@ -32,5 +32,5 @@ export default function ProfileSetupPage() {
   }
 
   // User is logged in and has no profile, show the setup form
-  return <ProfileForm isSetupFlow={true} />;
+  return <ProfileForm />;
 }

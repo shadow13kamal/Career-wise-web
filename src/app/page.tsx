@@ -3,8 +3,8 @@
 import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { ProfileForm } from '@/components/profile-form';
 import { Loader2 } from 'lucide-react';
+import Welcome from '@/components/welcome';
 
 export default function Home() {
   const { user, profile, loading } = useAuth();
@@ -31,13 +31,11 @@ export default function Home() {
     );
   }
   
-  // If user is not logged in, show the initial welcome/landing
   if (!user) {
-    return <ProfileForm />;
+    return <Welcome />;
   }
 
-  // If user is logged in but has no profile, redirect to setup
-  // This case is handled by useEffect, but as a fallback can show a loader
+  // Fallback loader for other cases
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
