@@ -20,13 +20,13 @@ const CareerRecommendationsInputSchema = z.object({
 });
 export type CareerRecommendationsInput = z.infer<typeof CareerRecommendationsInputSchema>;
 
-const CareerRecommendationsOutputSchema = z.array(
-  z.object({
-    jobTitle: z.string().describe('Recommended job title'),
-    fitPercentage: z.number().describe('Percentage indicating how well the job fits the user'),
-    shortDescription: z.string().describe('Short description of why the job fits the user'),
-  })
-);
+const CareerRecommendationSchema = z.object({
+  jobTitle: z.string().describe('Recommended job title'),
+  fitPercentage: z.number().describe('Percentage indicating how well the job fits the user'),
+  shortDescription: z.string().describe('Short description of why the job fits the user'),
+});
+
+const CareerRecommendationsOutputSchema = z.array(CareerRecommendationSchema);
 export type CareerRecommendationsOutput = z.infer<typeof CareerRecommendationsOutputSchema>;
 
 export async function generateCareerRecommendations(input: CareerRecommendationsInput): Promise<CareerRecommendationsOutput> {
@@ -37,17 +37,13 @@ const careerRecommendationsPrompt = ai.definePrompt({
   name: 'careerRecommendationsPrompt',
   input: {schema: CareerRecommendationsInputSchema},
   output: {schema: CareerRecommendationsOutputSchema},
-  prompt: `You are a career counselor providing personalized career recommendations based on a student's profile.
-
-  Consider the following information about the student:
+  prompt: `You are a career counselor. Generate 3-4 career recommendations based on this user profile:
   - Favorite Subjects: {{favoriteSubjects}}
   - Hobbies: {{hobbies}}
   - Work Style: {{workStyle}}
   - Skills: {{skills}}
-
-  Generate a list of 3-4 potential career paths that align with their profile. For each career, provide a job title, a fit percentage (as a number between 0 and 100), and a short description of why it fits the student.
-
-  Format the output as a JSON array of career objects.`,
+  
+  Provide a job title, a fit percentage, and a short description for each recommendation.`,
 });
 
 const generateCareerRecommendationsFlow = ai.defineFlow(
