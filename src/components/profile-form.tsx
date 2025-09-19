@@ -48,12 +48,12 @@ export function ProfileForm({ onSubmit, isSubmitting, initialData, buttonText = 
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: initialData || {
-      fullName: '',
-      favoriteSubject: '',
-      hobbies: '',
-      workStyle: undefined,
-      skills: [],
+    defaultValues: {
+      fullName: initialData?.fullName || '',
+      favoriteSubject: initialData?.favoriteSubject || '',
+      hobbies: initialData?.hobbies || '',
+      workStyle: initialData?.workStyle,
+      skills: initialData?.skills || [],
     },
     mode: 'onChange'
   });
@@ -64,7 +64,7 @@ export function ProfileForm({ onSubmit, isSubmitting, initialData, buttonText = 
         form.reset({
             fullName: data.fullName || '',
             favoriteSubject: data.favoriteSubject,
-            hobbies: data.hobbies,
+            hobbies: data.hobbies || '',
             workStyle: data.workStyle,
             skills: data.skills
         });
