@@ -86,7 +86,6 @@ export function ProfileForm() {
 
       toast({ title: 'Success', description: 'Your profile has been saved!' });
       router.push('/dashboard');
-      router.refresh(); 
     } catch (error) {
       console.error(error);
       toast({ title: 'Error', description: 'Failed to save profile or generate recommendations.', variant: 'destructive' });

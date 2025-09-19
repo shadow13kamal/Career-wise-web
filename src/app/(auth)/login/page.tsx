@@ -65,7 +65,7 @@ export default function LoginPage() {
     try {
       await signInWithEmailAndPassword(auth, data.email, data.password);
       toast({ title: 'Success', description: 'Logged in successfully!' });
-      router.push('/profile-setup');
+      router.push('/');
       router.refresh();
     } catch (error: any) {
       toast({
@@ -88,7 +88,7 @@ export default function LoginPage() {
       });
       router.push('/profile-setup');
       router.refresh();
-    } catch (error: any) {
+    } catch (error: any)
       toast({
         title: 'Sign Up Failed',
         description: error.message,
