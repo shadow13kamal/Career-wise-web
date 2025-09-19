@@ -16,17 +16,44 @@ import {
 import { Button } from '@/components/ui/button';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
-import { Compass, User as UserIcon, Settings, LogOut } from 'lucide-react';
+import { Compass, User as UserIcon, Settings, LogOut, LayoutDashboard, BarChart3 } from 'lucide-react';
+import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
+import { Menu } from 'lucide-react';
+import { useState } from 'react';
+
 
 const navItems = [
-  { href: '/dashboard', label: 'Dashboard' },
-  { href: '/skills', label: 'Assessments' },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/skills', label: 'Assessments', icon: BarChart3 },
 ];
+
+function NavLinks({isMobile = false}: {isMobile?: boolean}) {
+  const pathname = usePathname();
+  return (
+    <>
+      {navItems.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          className={cn(
+            'flex items-center gap-2 transition-colors hover:text-foreground',
+            pathname.startsWith(item.href) && item.href !== '/dashboard' ? 'text-foreground font-semibold' : pathname === item.href ? 'text-foreground font-semibold' : '',
+            isMobile && 'text-lg p-2'
+          )}
+        >
+          <item.icon className="h-5 w-5" />
+          {item.label}
+        </Link>
+      ))}
+    </>
+  );
+}
 
 export function Header() {
   const pathname = usePathname();
   const { user, profile } = useAuth();
   const router = useRouter();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const handleLogout = async () => {
     await auth.signOut();
@@ -42,35 +69,28 @@ export function Header() {
     return name.charAt(0).toUpperCase();
   };
   
-  const userName = profile?.fullName || profile?.favoriteSubject || (user?.isAnonymous ? 'Guest' : user?.email?.split('@')[0]) || 'User';
+  const userName = profile?.fullName || (user?.isAnonymous ? 'Guest' : user?.email?.split('@')[0]) || 'User';
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <nav className="container mx-auto flex h-16 items-center justify-between px-6">
-        <Link href="/dashboard" className="flex items-center gap-2 text-xl font-bold text-foreground">
+        <Link href="/" className="flex items-center gap-2 text-xl font-bold text-foreground">
            <Compass className="h-6 w-6 text-primary" />
-          <span>CareerWise</span>
+          <span className="hidden sm:inline-block">CareerWise</span>
         </Link>
-        <div className="hidden md:flex items-center gap-8 text-muted-foreground font-medium">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                'transition-colors hover:text-foreground',
-                pathname.startsWith(item.href) && item.href !== '/dashboard' ? 'text-foreground font-semibold' : pathname === item.href ? 'text-foreground font-semibold' : ''
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div >
+        
+        {user && !user.isAnonymous && (
+           <div className="hidden md:flex items-center gap-8 text-muted-foreground font-medium">
+              <NavLinks />
+           </div>
+        )}
+
         <div className="flex items-center gap-4">
-            {user ? (
+            {user && !user.isAnonymous ? (
                  <DropdownMenu>
                  <DropdownMenuTrigger asChild>
                    <Avatar className="h-9 w-9 cursor-pointer">
-                       <AvatarImage src={!user.isAnonymous ? `https://i.pravatar.cc/150?u=${user?.uid}` : ''} alt={userName} />
+                       <AvatarImage src={`https://i.pravatar.cc/150?u=${user?.uid}`} alt={userName} />
                        <AvatarFallback className="bg-muted text-muted-foreground font-semibold">
                            {getInitials(profile?.fullName || user?.email)}
                        </AvatarFallback>
@@ -96,6 +116,21 @@ export function Header() {
                </DropdownMenu>
             ) : (
               <Button onClick={() => router.push('/login')}>Get Started</Button>
+            )}
+
+            {user && !user.isAnonymous && (
+              <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                <SheetTrigger asChild className="md:hidden">
+                    <Button variant="ghost" size="icon">
+                        <Menu />
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="right">
+                    <div className="flex flex-col space-y-6 pt-10">
+                        <NavLinks isMobile={true} />
+                    </div>
+                </SheetContent>
+              </Sheet>
             )}
         </div>
       </nav>

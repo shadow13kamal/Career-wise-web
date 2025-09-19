@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Compass } from 'lucide-react';
 
 const footerLinks = [
+  { href: '#features', label: 'Features' },
   { href: '#', label: 'About Us' },
   { href: '#', label: 'Contact' },
   { href: '#', label: 'Privacy Policy' },
@@ -13,7 +14,7 @@ export function Footer() {
     <footer className="bg-background border-t">
       <div className="container mx-auto px-6 py-8">
         <div className="flex flex-col items-center text-center">
-          <Link href="/dashboard" className="flex items-center gap-2 text-xl font-bold text-foreground mb-4">
+          <Link href="/" className="flex items-center gap-2 text-xl font-bold text-foreground mb-4">
              <Compass className="h-6 w-6 text-primary" />
             <span>CareerWise</span>
           </Link>
