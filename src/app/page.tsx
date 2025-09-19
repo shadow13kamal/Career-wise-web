@@ -7,21 +7,15 @@ import { Loader2 } from 'lucide-react';
 import Welcome from '@/components/welcome';
 
 export default function Home() {
-  const { user, profile, loading } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading) {
-      if (user && profile) {
-        router.replace('/dashboard');
-      } else if (user && !profile) {
-        router.replace('/profile-setup');
-      }
-      // If no user, the welcome page will be shown.
+    if (!loading && user) {
+      router.replace('/dashboard');
     }
-  }, [loading, user, profile, router]);
+  }, [loading, user, router]);
 
-  // Show a loader while we determine the user's auth state and profile status.
   if (loading || user) {
     return (
       <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
@@ -33,6 +27,5 @@ export default function Home() {
     );
   }
   
-  // If not loading and no user, show the public landing page.
   return <Welcome />;
 }

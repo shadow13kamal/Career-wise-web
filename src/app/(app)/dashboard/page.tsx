@@ -29,6 +29,7 @@ export default function DashboardPage() {
               setProfile(userProfile);
             }
           }
+
           if (userProfile) {
             const recs = await getCareerRecommendations(user.uid);
             if (recs) {
@@ -46,12 +47,13 @@ export default function DashboardPage() {
         }
       }
     }
-    if (!authLoading && user) {
+
+    if (!authLoading) {
+      if (user) {
         fetchData();
-    } else if (!authLoading && !user) {
-        // If not loading and no user, the auth provider will handle the redirect.
-        // It's better to let the central auth logic handle this.
-        setLoading(false);
+      } else {
+        router.replace('/login');
+      }
     }
   }, [user, profile, authLoading, setProfile, toast, router]);
 

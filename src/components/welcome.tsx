@@ -28,7 +28,7 @@ export default function Welcome() {
         Navigate Your Future. Explore careers, analyze skill gaps, and follow personalized learning roadmaps to land your dream job.
       </p>
       <div className="mt-10">
-        <Button size="lg" onClick={() => router.push('/dashboard')}>
+        <Button size="lg" onClick={() => router.push('/login')}>
           Get Started
         </Button>
       </div>
