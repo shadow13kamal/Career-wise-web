@@ -47,6 +47,22 @@ Now, run the following command in your terminal, replacing the URL with the one 
 git remote add origin https://github.com/your-username/your-repo-name.git
 ```
 
+### Step 5.5: How to Check or Change Your Remote URL (Optional)
+
+If you made a mistake or want to change the GitHub repository you're pushing to, you can easily update it.
+
+**To check your current remote URL:**
+Run this command to see where "origin" is currently pointing.
+```bash
+git remote -v
+```
+
+**To change the URL:**
+If you need to change it, use the `set-url` command. Replace the URL below with your new repository URL.
+```bash
+git remote set-url origin https://github.com/your-new-username/your-new-repo-name.git
+```
+
 ### Step 6: Push Your Code to GitHub
 
 This is the final step. The `push` command sends your committed files to the remote repository on GitHub. The `-u` flag links your local `main` branch with the `origin/main` branch, so in the future, you can just run `git push`.
