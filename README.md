@@ -29,18 +29,40 @@ NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
 NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
 ```
 
-## Deployment
+## How to Deploy (Publish) Your App
 
-To deploy this project to Firebase Hosting, follow these steps:
+This project is configured for **Firebase App Hosting**. Follow these steps in your terminal to make your website live.
 
-1.  Build the application for production:
-    ```bash
-    npm run build
-    ```
+### Step 1: Install Firebase Tools
 
-2.  Deploy to Firebase:
-    ```bash
-    firebase deploy
-    ```
+If you don't have it installed, run this command once:
+```bash
+npm install -g firebase-tools
+```
 
-Note: This project is configured with `apphosting.yaml` which is for Firebase App Hosting. The command `firebase deploy` is for the classic Firebase Hosting. Ensure your Firebase project is set up for the correct hosting service.
+### Step 2: Login to Firebase
+
+Log in to your Firebase account from your terminal:
+```bash
+firebase login
+```
+
+### Step 3: Initialize Firebase in Your Project
+
+If you haven't done this before, run this command and follow the prompts.
+- Select your existing Firebase project when asked.
+- When it asks "What do you want to use as your public directory?", just press Enter to accept the default.
+- Choose **No** when asked to configure as a single-page app.
+
+```bash
+firebase init
+```
+
+### Step 4: Deploy Your App
+
+This is the final command to publish your application.
+```bash
+firebase deploy
+```
+
+After it's finished, the terminal will give you a URL where you can see your live website!
