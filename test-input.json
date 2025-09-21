@@ -1,0 +1,3 @@
+{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}
+{"jsonrpc":"2.0","id":2,"method":"resources/list","params":{}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"generate_career_recommendations","arguments":{"favoriteSubjects":["Computer Science","Mathematics"],"hobbies":"Programming, Reading tech blogs, Building projects","workStyle":"Team","skills":["JavaScript","Python","Problem Solving","Communication"]}}}

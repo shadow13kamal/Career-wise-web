@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "careerwise-genkit-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["src/ai/genkit.ts"]
+    }
+  }
+}
